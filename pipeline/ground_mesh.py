@@ -178,7 +178,7 @@ def paint(i, j, X, H, T, sf):
     if pk is not None:
         sel = pk['tree'].query(box(x0, z0, x0 + TILE, z0 + TILE)); road = np.isin(sf, [1, 2, 3]); T = T[road]
         if len(sel) and len(T):
-            A = X[T]; tp = shapely.polygons(np.concatenate([A, A[:, :1]], 1)); tt = STRtree(tp); quads = pk['geom'][sel]; r = tt.query(quads, predicate='intersects'); g = shapely.intersection(quads[r[0]], tp[r[1]]); ok = shapely.area(g) > 2e-4; g, si, ti = g[ok], sel[r[0][ok]], r[1][ok]; k = shapely.get_type_id(g) == 3; g, si, ti = g[k], si[k], ti[k]
+            A = X[T]; tp = shapely.polygons(np.concatenate([A, A[:, :1]], 1)); tt = STRtree(tp); quads = pk['geom'][sel]; quads = shapely.make_valid(quads); r = tt.query(quads, predicate='intersects'); g = shapely.intersection(quads[r[0]], tp[r[1]]); ok = shapely.area(g) > 2e-4; g, si, ti = g[ok], sel[r[0][ok]], r[1][ok]; k = shapely.get_type_id(g) == 3; g, si, ti = g[k], si[k], ti[k]
             co, ix = shapely.get_coordinates(shapely.get_exterior_ring(g), return_index=True)
             if len(co):
                 last = np.r_[ix[1:] != ix[:-1], True]; co, ix = co[~last], ix[~last]                     # drop closing points

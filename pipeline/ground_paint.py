@@ -118,7 +118,9 @@ def main():
         if hole: box_ = box_.difference(shapely.union_all([h for h in hole if h.intersects(box_)] or [Polygon()]).buffer(.3))
         g = max(getattr(box_, 'geoms', [box_]), key=lambda v: v.area)
         if g.is_empty or not 50 < g.area < 1800: continue
-        g = g.simplify(.4); g = Polygon(g.exterior); boxes += 1; w = 55 + int(rng.integers(0, 40)); r = np.array(g.minimum_rotated_rectangle.exterior.coords); v = r[1] - r[0]; ang = math.atan2(v[1], v[0]); m = np.array(g.centroid.coords[0]); R_ = math.sqrt(g.area) * 2
+        g = g.simplify(.4); g = Polygon(g.exterior)
+        if not g.is_valid: g = shapely.make_valid(g); g = Polygon(max(shapely.get_parts(g), key=lambda q: q.area).exterior)
+        boxes += 1; w = 55 + int(rng.integers(0, 40)); r = np.array(g.minimum_rotated_rectangle.exterior.coords); v = r[1] - r[0]; ang = math.atan2(v[1], v[0]); m = np.array(g.centroid.coords[0]); R_ = math.sqrt(g.area) * 2
         def bar(p0, p1, wid):
             L_ = np.hypot(*(p1 - p0)); d = (p1 - p0) / max(L_, 1e-6); s_ = np.array([-d[1], d[0]]) * wid / 2
             for u in np.arange(0, L_ - .05, 5.0): a_, b_ = p0 + d * u, p0 + d * min(u + 5.0, L_); S.add([a_ - s_, b_ - s_, b_ + s_, a_ + s_], YELLOW, w, -1)

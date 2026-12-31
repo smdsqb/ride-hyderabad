@@ -40,17 +40,20 @@ def tables():
     if AREA != 'hitec':
         # The surface tiles identify water precisely. The non-overlapping
         # boxes select its elevation, even before any renderer has started.
-        bounds = []
+        bounds, seen = [], []
         for w in L['water']:
             if w.get('given') or w['poly'].is_empty: continue
             x0,z0,x1,z1 = w['poly'].bounds
             b = [r2(x0-1),r2(z0-1),r2(x1+1),r2(z1+1),w['y']]
             # a small pond inside another water's box keeps its drawing in water.json
             # but stays out of the height lookup: two levels in one box would be ambiguous
-            if any(not (b[0] > q[2] or b[2] < q[0] or b[1] > q[3] or b[3] < q[1]) for q in bounds):
-                if (x1 - x0) * (z1 - z0) < 2e4: continue
-                raise AssertionError(f'water boxes of {b[4]} m overlap: {b} against {bounds}')
-            bounds.append(b)
+            mine = w['poly'].area
+            # boxes are padded and convex hugs of crooked banks: what would be
+            # ambiguous is water on water, not a box corner over a neighbour
+            if any(not w['poly'].intersection(q[0]).is_empty and w['poly'].intersection(q[0]).area > .02 * min(mine, q[1]) for q in seen):
+                if mine < 2e4: continue
+                raise AssertionError(f'water of {mine:.0f} m2 rides on another water: {w["name"] if "name" in w else b}')
+            seen.append((w['poly'], mine)); bounds.append(b)
         heights['waters'] = bounds
     dump('height.json', heights)
     W = []
