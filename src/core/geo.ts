@@ -3,7 +3,7 @@ import world from './areas.json' with { type: 'json' }
 export const LAT0 = world.lat, LON0 = world.lon, MX = 106212, MZ = 110668, SEA = 560
 export const TILE = 256
 /** The parts of the one map (docs/AREAS.md): box = x0, z0, x1, z1 in metres. Neighbours share a border line; there the rider goes through. */
-export interface Area { id: string; name: string; box: number[] }
+export interface Area { id: string; name: string; box: number[]; planned?: boolean }   // planned: the box and its fetch stand in areas.json, but the bake has not run yet, so no table of it ships
 export const AREAS: readonly Area[] = world.areas
 const R = AREAS.map(a => a.box)
 /** The rectangle round all areas. Not all of it is map: ask `inside`. */

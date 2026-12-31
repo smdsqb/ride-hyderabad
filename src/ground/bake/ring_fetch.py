@@ -49,12 +49,21 @@ def heights():
     sys.path.insert(0, f'{ROOT}/pipeline'); import buildings_fetch_heights as F
     man = json.load(open(F.OUT + '/manifest_2023.json')); to = Transformer.from_crs(4326, 32644, always_xy=True); t0 = time.time(); STEP = 4
     gx, gz = np.arange(X0 + STEP / 2, X1, STEP), np.arange(Z0 + STEP / 2, Z1, STEP); cx, cz = np.arange(X0, X1 + 1, 256.), np.arange(Z0, Z1 + 1, 256.); X, Z = np.meshgrid(cx, cz); lat, lon = LAT0 - Z / MZ, LON0 + X / MX; ce, cn = to.transform(lon, lat)
-    from scipy.ndimage import map_coordinates; I, J = np.meshgrid((gz - Z0) / 256, (gx - X0) / 256, indexing='ij'); E2, N2 = map_coordinates(ce, [I, J], order=1), map_coordinates(cn, [I, J], order=1)
-    out = np.zeros(E2.shape, np.float32); size = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 12: 8}
-    for s in man['tilesets'][0]['sources']:
-        A, W0, H0 = s['affineTransform'], s['dimensions']['width'], s['dimensions']['height']
-        if A['translateX'] > E2.max() or A['translateX'] + W0 * .5 < E2.min() or A['translateY'] < N2.min() or A['translateY'] - H0 * .5 > N2.max(): continue
-        url = (man['uriPrefix'] + s['uris'][0]).replace('gs://', 'https://storage.googleapis.com/'); o = struct.unpack('<I', F.get(url, 4, 8))[0]; tags = None
+    from scipy.ndimage import map_coordinates; out = np.zeros((len(gz), len(gx)), np.float32); size = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 12: 8}
+    jrow = (gx - X0) / 256.                                                     # the full 4 m grid would be 155 M cells: work a strip of rows at a time
+    strips = 64
+    def strip_rows(A):                                                          # lattice-projected UTM, row-interpolated once (like map_coordinates(order=1))
+        r = (gz - Z0) / 256.; i0 = np.clip(np.floor(r).astype(int), 0, len(cz) - 2); fr = r - i0
+        return A[i0] * (1 - fr)[:, None] + A[i0 + 1] * fr[:, None]              # (len(gz), len(cx))
+    rows_e, rows_n = strip_rows(ce), strip_rows(cn)
+    def bilinear(rows):                                                         # then across the columns, a strip at a time
+        j0 = np.clip(np.floor(jrow).astype(int), 0, len(cx) - 2); fj = jrow - j0
+        return rows[:, j0] * (1 - fj) + rows[:, j0 + 1] * fj
+    E2min, E2max = ce.min() - 500, ce.max() + 500; N2min, N2max = cn.min() - 500, cn.max() + 500
+    for s_ in man['tilesets'][0]['sources']:
+        A, W0, H0 = s_['affineTransform'], s_['dimensions']['width'], s_['dimensions']['height']
+        if A['translateX'] > E2max or A['translateX'] + W0 * .5 < E2min or A['translateY'] < N2min or A['translateY'] - H0 * .5 > N2max: continue
+        url = (man['uriPrefix'] + s_['uris'][0]).replace('gs://', 'https://storage.googleapis.com/'); o = struct.unpack('<I', F.get(url, 4, 8))[0]; tags = None
         while o:
             b = F.get(url, o, o + 8192); n = struct.unpack('<H', b[:2])[0]; t = {}
             for i in range(n): tag, ty, c = struct.unpack('<HHI', b[2 + i * 12:10 + i * 12]); t[tag] = (ty, c, b[10 + i * 12:14 + i * 12])
@@ -66,10 +75,15 @@ def heights():
             if m > 4: q = struct.unpack('<I', raw)[0]; raw = F.get(url, q, q + m)
             return np.frombuffer(raw[:m], {3: '<u2', 4: '<u4'}[ty])
         W, H, bw, bh, bits, pred = (int(val(k)[0]) for k in (256, 257, 322, 323, 258, 317)); off, cnt = val(324), val(325); across = -(-W // bw); per = across * -(-H // bh); planar = int(val(284)[0]); assert planar == 2
-        px = W0 * .5 / W; col, row = (E2 - A['translateX']) / px, (A['translateY'] - N2) / px; ok = (col >= 0) & (col < W) & (row >= 0) & (row < H); c, r = col[ok].astype(int), row[ok].astype(int); blk = (r // bh) * across + c // bw; need = np.unique(blk)
-        with ThreadPoolExecutor(10) as ex: data = dict(zip(need, ex.map(lambda k: F.decode(F.get(url, int(off[per + k]), int(off[per + k]) + int(cnt[per + k])), bw, bits, pred) if cnt[per + k] else np.zeros((bh, bw), np.float32), need)))
-        v = np.zeros(c.shape, np.float32)
-        for k in need: q = blk == k; v[q] = data[k][r[q] % bh, c[q] % bw]
-        out[ok] = v; print(url.split('/')[-1], W, 'blocks', len(need), round(sum(int(cnt[per + k]) for k in need) / 1e6, 1), 'MB', round(time.time() - t0), 's', flush=True)
+        px = W0 * .5 / W; data, got = {}, 0
+        for z0_, z1_ in zip(range(0, len(gz), strips), range(strips, len(gz) + strips, strips)):
+            E2 = bilinear(rows_e[z0_:z1_]); N2 = bilinear(rows_n[z0_:z1_])
+            col, row = (E2 - A['translateX']) / px, (A['translateY'] - N2) / px; ok = (col >= 0) & (col < W) & (row >= 0) & (row < H); c, r = col[ok].astype(int), row[ok].astype(int); blk = (r // bh) * across + c // bw; need = np.unique(blk)
+            miss = [k for k in need if k not in data]
+            with ThreadPoolExecutor(10) as ex: data.update(zip(miss, ex.map(lambda k: F.decode(F.get(url, int(off[per + k]), int(off[per + k]) + int(cnt[per + k])), bw, bits, pred) if cnt[per + k] else np.zeros((bh, bw), np.float32), miss)))
+            v = np.zeros(c.shape, np.float32)
+            for k in need: q = blk == k; v[q] = data[k][r[q] % bh, c[q] % bw]
+            out[z0_:z1_][ok] = v; got += len(need); del E2, N2, col, row, ok, c, r, blk, need, v
+        print(url.split('/')[-1], W, 'blocks', got, round(time.time() - t0), 's', flush=True)
     out = np.nan_to_num(out, nan=0); out[out < 0] = 0; np.savez_compressed(f'{OUT}/heights_4m.npz', h=out.astype(np.float16), step=STEP, x0=X0, z0=Z0); done('heights'); print('percentiles', np.percentile(out, [50, 90, 99, 99.9, 100]).round(1))
 if __name__ == '__main__': {'osm': osm, 'overture': overture, 'heights': heights}[sys.argv[1]]()

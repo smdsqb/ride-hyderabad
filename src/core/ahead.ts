@@ -11,7 +11,7 @@ export const ORDER = ['ground', 'sky', 'landmarks', 'build', 'towers', 'water', 
 const CARS = 'auto auto_cargo bicycle bike_classic bike_commuter bus_city bus_staff hatch_micro hatch_modern mini_truck mpv scooter sedan_city sedan_mid suv_box suv_ladder suv_soft tanker truck'.split(' ')
 /** What the plants' worker reads besides its small list; `half`: Quality.small. */
 export const VEG = (half: boolean) => ['models.bin.gz', ...['leaf', 'imp'].flatMap(n => ['col', 'cut', 'dat'].map(k => `${n}-${k}${half ? '.s' : ''}.webp`))].map(f => 'assets/veg/' + f)
-const each = (p: string) => AREAS.map(a => inArea(p, a.id))
+const each = (p: string) => AREAS.filter(a => !a.planned).map(a => inArea(p, a.id))
 /** Files of about 60 KB and more under public/, by the system that asks first. Only those that are read through Assets: a worker or a font that fetches for itself would load them a second time. */
 export const files = (half: boolean): Record<string, string[]> => ({
   traffic: CARS.map(c => `assets/vehicles/${c}.glb`), bike: ['assets/people/rider.glb', 'assets/vehicles/player_bullet.glb'],

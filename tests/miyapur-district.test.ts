@@ -33,7 +33,7 @@ const tile = (path:string) => /^(ground|paint|surf)\//.test(path)
 
 test('Miyapur · one zero point and one map with HITEC City: its roads, places and jobs are in the joined lists', async () => {
   assert.equal(areaAt(toX(start.lon),toZ(start.lat))?.id,'miyapur')
-  assert.ok(inside(BOX.x0+1,BOX.z0+1) && BOUNDS.z0===BOX.z0)
+  assert.ok(inside(BOX.x0+1,BOX.z0+1) && BOX.x0>=BOUNDS.x0 && BOX.x1<=BOUNDS.x1 && BOX.z0>=BOUNDS.z0 && BOX.z1<=BOUNDS.z1)   // Jeedimetla (issue #55) now holds the map's north edge; Miyapur is interior to the one map
   assert.ok(toEnd(toX(start.lon),toZ(start.lat))>400)
   for (const axis of [BOX.x0, 0, BOX.x1]) assert.ok(Math.abs(toX(toLon(axis))-axis)<1e-7)
   for (const axis of [BOX.z0, 0, BOX.z1]) assert.ok(Math.abs(toZ(toLat(axis))-axis)<1e-7)

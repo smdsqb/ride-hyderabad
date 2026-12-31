@@ -121,7 +121,8 @@ export function joinCrowd(list: any[]) {
 /** The files that come in one piece per area, with what makes one of them. */
 export const JOINED = new Set(['world/roads.json', 'world/decks.json', 'world/water.json', 'world/bumps.json', 'world/towers.json', 'world/buildings/all.json', 'world/scatter/props_places.json', 'world/scatter/props_names.json', 'assets/ui/map.json', 'world/scatter/plants_all.bin', 'world/scatter/props.bin'])
 /** All pieces of one file, in the order of the areas. A piece that is missing counts as empty, and the city goes on without it. */
-const pieces = (path: string, get: Get) => Promise.all(AREAS.map(async a => { const p = inArea(path, a.id); try { return await get(p, path.endsWith('.bin') ? 'bin' : 'json') as any } catch (e) { if (a.id === 'hitec') throw e; console.warn('[map]', p, 'is missing:', String(e)); return null } }))
+const BAKED = AREAS.filter(a => !a.planned)                                 // the ORR corridors (docs/ORR.md) stand in the frame, their bake comes later
+const pieces = (path: string, get: Get) => Promise.all(BAKED.map(async a => { const p = inArea(path, a.id); try { return await get(p, path.endsWith('.bin') ? 'bin' : 'json') as any } catch (e) { if (a.id === 'hitec') throw e; console.warn('[map]', p, 'is missing:', String(e)); return null } }))
 const NONE = { nodes: [], edges: [] }
 /** How far the numbers of each area move. Kept for each reader, and not the roads themselves: they are the largest table. */
 const known = new WeakMap<Get, Promise<Shift[]>>()
@@ -145,7 +146,7 @@ export async function joined(path: string, get: Get): Promise<any> {
 /** The ground heights of the whole map, with the country between the areas (world/around.json). */
 export async function heights(get: Get) {
   const one = async (a: { id: string; box: number[] }) => { const p = inArea('world/height.json', a.id), meta = await get<HeightTable>(p, 'json'); return { meta, h: new Int16Array(await get<ArrayBuffer>(p.replace('height.json', (meta.file as string) ?? 'height.bin'), 'bin')), box: a.box } }
-  const [list, around] = await Promise.all([Promise.all(AREAS.map(a => one(a).catch(e => { if (a.id === 'hitec') throw e; console.warn('[map] heights of', a.id, 'are missing:', String(e)); return null }))), (async () => { const meta = await get<HeightTable>('world/around.json', 'json'); return { meta, h: new Int16Array(await get<ArrayBuffer>('world/around.bin', 'bin')) } })().catch(() => null)])
+  const [list, around] = await Promise.all([Promise.all(BAKED.map(a => one(a).catch(e => { if (a.id === 'hitec') throw e; console.warn('[map] heights of', a.id, 'are missing:', String(e)); return null }))), (async () => { const meta = await get<HeightTable>('world/around.json', 'json'); return { meta, h: new Int16Array(await get<ArrayBuffer>('world/around.bin', 'bin')) } })().catch(() => null)])
   return joinHeights(list.filter(a => a) as NonNullable<(typeof list)[number]>[], around)
 }
 /** Where people come from, for every area but the first, whose table lies in the code (src/people/places.json). */

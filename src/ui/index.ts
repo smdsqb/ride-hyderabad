@@ -113,7 +113,7 @@ const sys: System = {
     for (const [b, v] of Object.entries(prefs.vol)) audio.volume(b as any, v)
     if (!ctx.params.has('q')) ctx.quality.auto = prefs.adapt
     const file = await ctx.assets.json<MapFile>('assets/ui/map.json'), own = file.places; file.places = join(own, lists()); hud.places(file); full.setFile(file); later = () => names(ctx, file, own)
-    map.data(pack(ctx.roads), file, AREAS.map(a => ctx.assets.url(inArea('assets/ui/footprints.bin', a.id))))
+    map.data(pack(ctx.roads), file, AREAS.filter(a => !a.planned).map(a => ctx.assets.url(inArea('assets/ui/footprints.bin', a.id))))
   },
   update(_dt, ctx) {
     if (off) return; const now = performance.now() / 1000, dt = Math.min(.1, now - last); last = now
