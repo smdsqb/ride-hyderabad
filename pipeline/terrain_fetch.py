@@ -29,7 +29,9 @@ def main():
     W, H, tw, th = (tags[k][0] for k in (256, 257, 322, 323)); comp, pred = tags[259][0], tags.get(317, (1,))[0]
     print(W, H, tw, th, 'compression', comp, 'predictor', pred, 'scale', tags[33550][:2], 'tie', tags[33922])
     lon0, lat0, dx, dy = tags[33922][3], tags[33922][4], tags[33550][0], tags[33550][1]; across = (W + tw - 1) // tw
-    r0, r1 = int((lat0 - 17.49) / dy) // th, int((lat0 - 17.39) / dy) // th; c0, c1 = int((78.33 - lon0) / dx) // tw, int((78.44 - lon0) / dx) // tw
+    from geo import PLAY
+    r0, r1 = int((lat0 - PLAY[2] - 0.03) / dy) // th, int((lat0 - PLAY[0] + 0.03) / dy) // th
+    c0, c1 = int((PLAY[1] - 0.03 - lon0) / dx) // tw, int((PLAY[3] + 0.03 - lon0) / dx) // tw
     rows = []
     for r in range(r0, r1 + 1):
         row = []

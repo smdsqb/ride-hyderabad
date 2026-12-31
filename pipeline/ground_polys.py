@@ -51,7 +51,9 @@ def deck_holes(decks):
     return U(H)
 
 def cover():
-    """Vegetation index of the December 2026 satellite scene (Sentinel-2, 10 m) on the height grid."""
+    """Vegetation index of the December 2026 satellite scene (Sentinel-2, 10 m) on the height grid. Areas without the scene yet: no cover grid, the mapped land use carries the grass."""
+    import os
+    if not os.path.exists(f'{RAW}/sat/s2_2026-12-13.npz'): return np.zeros((NZ, NX), np.float32)
     d = np.load(f'{RAW}/sat/s2_2026-12-13.npz'); n, r = d['B08'].astype(float), d['B04'].astype(float); return (n - r) / np.maximum(n + r, 1)
 
 def rough(x, z, s, seed):

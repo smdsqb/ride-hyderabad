@@ -27,7 +27,12 @@ for i, j in geo.tiles() if not {'--patch', '--cuts'} & set(sys.argv) else ():
 hm = json.load(open(f'{WORLD}/height.json')); H = geo.Grid(np.fromfile(f'{WORLD}/{hm.get("file", "height.bin")}', '<i2').reshape(hm['nz'], hm['nx']) * 0.01, hm['x0'], hm['z0'], hm['step']); clk('surface raster', surf.shape)
 # ---- half-metre maps: buildings, decks, roads ----
 from PIL import Image, ImageDraw
-sat2 = np.load(f'{RAW}/sat/s2_2026-12-13.npz'); b8, b4 = sat2['B08'].astype('f4'), sat2['B04'].astype('f4'); ND = (b8 - b4) / np.maximum(b8 + b4, 1); ndvi = geo.Grid(ND, hm['x0'], hm['z0'], hm['step']); ndtop = geo.Grid(nd.maximum_filter(ND, 3), hm['x0'], hm['z0'], hm['step'])
+import os as _os
+if _os.path.exists(f'{RAW}/sat/s2_2026-12-13.npz'):
+    sat2 = np.load(f'{RAW}/sat/s2_2026-12-13.npz'); b8, b4 = sat2['B08'].astype('f4'), sat2['B04'].astype('f4'); ND = (b8 - b4) / np.maximum(b8 + b4, 1)
+else:
+    ND = np.zeros((int((TZ1 - TZ0) / 10) + 2, int((TX1 - TX0) / 10) + 2), 'f4')   # no Sentinel-2 scene for this area yet: the mapped land use carries the plants
+ndvi = geo.Grid(ND, hm['x0'], hm['z0'], hm['step']); ndtop = geo.Grid(nd.maximum_filter(ND, 3), hm['x0'], hm['z0'], hm['step'])
 ramp = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
 CLEAR, LISTED, PAVED = [], [], []
 for f in sorted(glob.glob(f'{ROOT}/data/dossier/clear/*.json')):
@@ -75,7 +80,7 @@ _e = [float(v) for v in re.search(r"const EDGE = \[([^\]]+)\]", _k).group(1).spl
 CLEAR.append([_pt(r + .3, -75 + 5 * i) for i, r in enumerate(_e)] + [_pt(47.5, h) for h in range(115, 286, 6)])
 # Mindspace (docs/research/landmarks/mindspace.md, sections 1 and 6): the building sites of 8 and 1 and the pit of Building 18, whose outline is not known. guess: 24 m round
 _ways = {e['id']: geo.way_xz(e) for e in json.load(open(f'{RAW}/osm_buildings.json'))['elements'] if e.get('type') == 'way' and e.get('geometry') and e['id'] in (89898428, 89898429, 122449734, 122449736, 68907576, 116078979, 292748904)}
-CLEAR += [_ways[i].tolist() for i in (89898428, 89898429, 122449734, 122449736)] + [[[-565 + 24 * math.cos(t / 8 * math.pi), -274 + 24 * math.sin(t / 8 * math.pi)] for t in range(16)]]
+CLEAR += [_ways[i].tolist() for i in (89898428, 89898429, 122449734, 122449736) if i in _ways] + [[[-565 + 24 * math.cos(t / 8 * math.pi), -274 + 24 * math.sin(t / 8 * math.pi)] for t in range(16)]]
 CLEAR += [[[float(v) for v in c] for c in re.findall(r"\[(-?[\d.]+), (-?[\d.]+)\]", m)] for m in re.findall(r"paving\(m, top, (\[\[.*?\]\])", open(f'{ROOT}/src/landmarks/cyber-towers/square.ts').read())]
 ANY = {'any-round-dark': ['pongamia'], 'any-dense': ['pongamia', 'fig', 'alstonia'], 'any-full': ['raintree'], 'any-small': ['alstonia'], 'any': ['neem', 'pongamia']}
 def pack(x, z, y, k, h, s, thin, green, wood, free):
@@ -372,7 +377,10 @@ for name, f in rank:
                 if len(r) > 2: d.polygon([((x - TX0) / 2, (z - TZ0) / 2) for x, z in r], fill=ZID[name])
 zone = np.asarray(zone); zat = lambda x, z: zone[np.clip(((np.asarray(z) - TZ0) / 2).astype(int), 0, zone.shape[0] - 1), np.clip(((np.asarray(x) - TX0) / 2).astype(int), 0, zone.shape[1] - 1)]
 # ---- crowns from the canopy height map ----
-c = np.load(f'{RAW}/chm/chm_v2.npz'); ch, cx, cz = c['h'], c['x'], c['z']; sm = nd.gaussian_filter(ch, 0.8); pk = (sm == nd.maximum_filter(sm, 3)) & (ch > 2.2); J, I = np.nonzero(pk); o = np.argsort(-sm[J, I]); J, I = J[o], I[o]; hh = np.maximum(ch[J, I], sm[J, I]); xx, zz = cx[I], cz[J]; clk('local crowns', len(J))
+if os.path.exists(f'{RAW}/chm/chm_v2.npz'):
+    c = np.load(f'{RAW}/chm/chm_v2.npz'); ch, cx, cz = c['h'], c['x'], c['z']; sm = nd.gaussian_filter(ch, 0.8); pk = (sm == nd.maximum_filter(sm, 3)) & (ch > 2.2); J, I = np.nonzero(pk); o = np.argsort(-sm[J, I]); J, I = J[o], I[o]; hh = np.maximum(ch[J, I], sm[J, I]); xx, zz = cx[I], cz[J]; clk('local crowns', len(J))
+else:
+    ch = np.zeros((2, 2), 'f4'); sm = ch; pk = np.zeros((2, 2), bool); J = np.zeros(0, int); I = np.zeros(0, int); o = np.zeros(0); hh = np.zeros(0, 'f4'); xx = np.zeros(0); zz = np.zeros(0); clk('local crowns: no canopy height map for this area yet')
 # The canopy map smears the edges of towers into "trees" of 18 to 25 m (seen from the air at My Home Bhooja). Within 40 m of a building over 35 m a crown is therefore 12 m at most: guess, by what stands beside such towers in the photos.
 _tall = [np.linspace(q, r, 12) for f_ in glob.glob(f'{WORLD}/buildings/t_*.json') for w in json.load(open(f_)) if w['h'] >= 35 for q, r in zip(w['p'], w['p'][1:] + w['p'][:1])]
 _by = cKDTree(np.concatenate(_tall)[:, :2]).query(np.c_[xx, zz], distance_upper_bound=40)[0] < 40 if _tall else np.zeros(len(xx), bool); print('  crowns beside towers brought down to 12 m:', int((_by & (hh > 12)).sum())); hh = np.where(_by, np.minimum(hh, 12), hh)

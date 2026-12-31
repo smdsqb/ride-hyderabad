@@ -33,7 +33,7 @@ def landmark_ids():
         except ValueError: log('unreadable', f); continue
         k = j.get('id') or os.path.basename(f)[:-5]
         # a part marked for the towers agent stands beside the landmark and is not drawn by it
-        for o in [*(j.get('osm') or []), *(p.get('osm') for p in j.get('parts') or [] if 'towers agent' not in str(p.get('name')))]:
+        for o in [*(j.get('osm') or []), *(p.get('osm') for p in j.get('parts') or [] if not isinstance(p, str) and 'towers agent' not in str(p.get('name')))]:
             for q in o if isinstance(o, list) else [o]:
                 t, _, n = str(q or '').partition('/')
                 if t in ('way', 'relation') and n.isdigit(): out.setdefault(t[0] + n, k)      # first file wins: knowledge-city-west sorts before knowledge-city

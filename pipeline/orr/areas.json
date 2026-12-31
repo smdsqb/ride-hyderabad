@@ -1,0 +1,179 @@
+{
+ "comment": "The Nehru Outer Ring Road corridor: ten areas fitted to the ORR alignment, one per junction stretch. The game's src/core/areas.json gains an area only after its tables are baked.",
+ "mx": 106212.0,
+ "mz": 110668.0,
+ "lat0": 17.438,
+ "lon0": 78.383,
+ "areas": [
+  {
+   "id": "orr-shamshabad",
+   "name": "Shamshabad and the airport",
+   "box": [
+    1223,
+    16246,
+    6372,
+    23334
+   ],
+   "fetch": [
+    17.2272,
+    78.3945,
+    17.2912,
+    78.443
+   ],
+   "km2": 36.5
+  },
+  {
+   "id": "orr-adibatla",
+   "name": "Adibatla, Tukkuguda and NFCL",
+   "box": [
+    3772,
+    10846,
+    11470,
+    19925
+   ],
+   "fetch": [
+    17.258,
+    78.4185,
+    17.34,
+    78.491
+   ],
+   "km2": 69.9
+  },
+  {
+   "id": "orr-amberpet",
+   "name": "Pedda Amberpet and the Nagarjuna Sagar road",
+   "box": [
+    8870,
+    4139,
+    20285,
+    13446
+   ],
+   "fetch": [
+    17.3165,
+    78.4665,
+    17.4006,
+    78.574
+   ],
+   "km2": 106.2
+  },
+  {
+   "id": "orr-chengicherla",
+   "name": "Chengicherla and the Ghatkesar stretch",
+   "box": [
+    17685,
+    -3054,
+    24242,
+    6739
+   ],
+   "fetch": [
+    17.3771,
+    78.5495,
+    17.4656,
+    78.6112
+   ],
+   "km2": 64.2
+  },
+  {
+   "id": "orr-keesara",
+   "name": "Keesara, Pocharam and Kandlakoya",
+   "box": [
+    11472,
+    -10275,
+    22596,
+    -454
+   ],
+   "fetch": [
+    17.4421,
+    78.491,
+    17.5308,
+    78.5957
+   ],
+   "km2": 109.2
+  },
+  {
+   "id": "orr-kandlakoya",
+   "name": "Kandlakoya and the Medchal road",
+   "box": [
+    426,
+    -13938,
+    14072,
+    -7675
+   ],
+   "fetch": [
+    17.5074,
+    78.387,
+    17.5639,
+    78.5155
+   ],
+   "km2": 85.5
+  },
+  {
+   "id": "orr-gandimaisamma",
+   "name": "Gandimaisamma and Dundigal",
+   "box": [
+    -8390,
+    -13042,
+    3026,
+    -9059
+   ],
+   "fetch": [
+    17.5199,
+    78.304,
+    17.5558,
+    78.4115
+   ],
+   "km2": 45.5
+  },
+  {
+   "id": "orr-patancheru",
+   "name": "Bollaram, Patancheru and the Mumbai road",
+   "box": [
+    -13036,
+    -11659,
+    -5790,
+    -2529
+   ],
+   "fetch": [
+    17.4609,
+    78.2603,
+    17.5434,
+    78.3285
+   ],
+   "km2": 66.2
+  },
+  {
+   "id": "orr-narsingi",
+   "name": "Narsingi, Kokapet and the Gandipet stretch",
+   "box": [
+    -9452,
+    -5129,
+    -877,
+    8936
+   ],
+   "fetch": [
+    17.3573,
+    78.294,
+    17.4843,
+    78.3747
+   ],
+   "km2": 120.6
+  },
+  {
+   "id": "orr-bandlaguda",
+   "name": "Bandlaguda and the Aramghar junction",
+   "box": [
+    -3477,
+    6336,
+    3823,
+    18846
+   ],
+   "fetch": [
+    17.2677,
+    78.3503,
+    17.3807,
+    78.419
+   ],
+   "km2": 91.3
+  }
+ ]
+}

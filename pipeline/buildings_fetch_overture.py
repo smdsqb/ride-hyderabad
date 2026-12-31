@@ -9,7 +9,8 @@ import certifi, duckdb
 
 REL = '2026-12-16.0'
 THEME = {'building': 'buildings', 'building_part': 'buildings', 'place': 'places', 'infrastructure': 'base', 'land_cover': 'base', 'land_use': 'base', 'water': 'base'}
-W, S, E, N = 78.362, 17.416, 78.404, 17.460
+import geo
+W, S, E, N = geo.PLAY[1], geo.PLAY[0], geo.PLAY[3], geo.PLAY[2]
 CTX = ssl.create_default_context(cafile=certifi.where())
 TMP = 'data/raw/overture'
 hit = lambda b: b[0] < E and b[2] > W and b[1] < N and b[3] > S

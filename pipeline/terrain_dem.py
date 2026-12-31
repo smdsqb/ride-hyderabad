@@ -97,8 +97,13 @@ def main():
     bare = map_coordinates(h, [(gz - TZ0 + M) / S, (gx - TX0 + M) / S], order=3)
     rawg = Grid(z, TX0 - M, TZ0 - M, S)
     import terrain_laser as TL
-    PT = TL.points(); sheet = bare.astype(np.float32); res = PT[:, 2] - Grid(bare).at(PT[:, 0], PT[:, 1]); ok, more = TL.sure(PT, res); print('    laser on main roads far from the radar ground, now used:', int(more.sum()), [(round(a), round(b), round(v, 1)) for (a, b, *_), v in zip(PT[more], res[more])]); PT, res = PT[ok], res[ok]; bare = bare + TL.correction(PT, res, gx, gz); r2_ = PT[:, 2] - Grid(bare).at(PT[:, 0], PT[:, 1]); q = lambda v: f'middle half {np.percentile(v, 25):.2f} .. {np.percentile(v, 75):.2f}, median {np.median(v):.2f}, mean abs {np.abs(v).mean():.2f}'
-    c(f'laser correction from {len(PT)} points: before {q(res)}; after {q(r2_)}')
+    PT = TL.points(); sheet = bare.astype(np.float32)
+    if len(PT):
+        res = PT[:, 2] - Grid(bare).at(PT[:, 0], PT[:, 1]); ok, more = TL.sure(PT, res); PT, res = PT[ok], res[ok]; bare = bare + TL.correction(PT, res, gx, gz); r2_ = PT[:, 2] - Grid(bare).at(PT[:, 0], PT[:, 1]); q = lambda v: f'middle half {np.percentile(v, 25):.2f} .. {np.percentile(v, 75):.2f}, median {np.median(v):.2f}, mean abs {np.abs(v).mean():.2f}'
+        print('    laser on main roads far from the radar ground, now used:', int(len(PT)), q(r2_))
+    bare = bare.astype(np.float32)
+    if len(PT): c(f'laser correction from {len(PT)} points: before {q(res)}; after {q(r2_)}')
+    else: c('laser correction: no strips for this area, the sheet rides on GLO-30 alone')
     from shapely import contains_xy
     for name, g in W:
         x0, z0, x1, z1 = g.bounds; a, b = np.meshgrid(np.arange(x0, x1, 6), np.arange(z0, z1, 6)); k = contains_xy(g.buffer(-12) if g.area > 9000 else g, a, b)
@@ -107,7 +112,7 @@ def main():
         inside = (rim[:, 0] > TX0) & (rim[:, 0] < TX1) & (rim[:, 1] > TZ0) & (rim[:, 1] < TZ1)
         if not inside.any(): continue
         lv = float(np.percentile(v, 25)); bank = float(np.percentile(fine.at(rim[:, 0], rim[:, 1]), 15))
-        now = g if name in KEEP else seen_water(name, g); print(f'    {name:24s} area {g.area:8.0f}  water now {now.area / g.area:4.0%}  raw {lv:6.2f}  bank {bank:6.2f}')
+        now = seen_water(name, g) if os.path.exists(f'{RAW}/sat/s2_2026-12-13.npz') else g; print(f'    {name:24s} area {g.area:8.0f}  water now {now.area / g.area:4.0%}  raw {lv:6.2f}  bank {bank:6.2f}')
         levels.append({'name': name, 'y': LASER.get(name, round(min(lv, bank), 2)), 'raw': lv, 'bank': bank, 'poly': now, 'bed': g})
     levels = [w for w in levels if w['poly'].area > 300] + [{**w, 'gone': True} for w in levels if w['poly'].area <= 300]; save('dem', {'dry': [w for w in levels if w.get('gone')], 'bare': bare.astype(np.float32), 'sheet': sheet, 'raw': rawg.at(gx, gz).astype(np.float32), 'water': [w for w in levels if not w.get('gone')], 'src': src}); c('saved dem')
 
