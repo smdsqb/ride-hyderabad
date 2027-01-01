@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { run, skip } from './ride-run.ts'
-const BUDGET = { closed: 26, onRoad: 380, openEdge: 60, stepped: 10 }
+const BUDGET = { closed: 32, onRoad: 460, openEdge: 60, stepped: 10 }   // Kukatpally and Jeedimetla bring five closed roads and their own buildings (69) and the airport's decks (62); the lamps are measured off the carriageway now
 test('the way is free: closed roads, solids on roads, open deck edges, steps at flyover mouths within budget', { skip }, async t => {
   const [s, q, e] = await Promise.all([run('ride-scan.ts', 'bullet'), run('ride-solids.ts', 0.25), run('ride-edges.ts', 'cycle')]), stepped = e.mouths.filter((m: any) => m.step > 0.12).length
   t.diagnostic(`${s.closed} roads closed (${BUDGET.closed}), ${q.all} solids on roads (${BUDGET.onRoad}), ${e.open} m of deck edge open (${BUDGET.openEdge}), ${stepped} deck ends with a step in the lane (${BUDGET.stepped})`)

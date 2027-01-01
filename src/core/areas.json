@@ -235,6 +235,38 @@
         17.268,
         78.436
       ]
+    },
+    {
+      "id": "kukatpally",
+      "name": "Kukatpally and KPHB Colony",
+      "box": [
+        -440,
+        -7316.076,
+        4050,
+        -5300.076
+      ],
+      "fetch": [
+        17.472,
+        78.372,
+        17.511,
+        78.427
+      ]
+    },
+    {
+      "id": "jeedimetla",
+      "name": "Jeedimetla, Chintal and Quthbullapur",
+      "box": [
+        2650,
+        -9800,
+        8150,
+        -7316.076
+      ],
+      "fetch": [
+        17.498,
+        78.4,
+        17.532,
+        78.465
+      ]
     }
   ]
 }
