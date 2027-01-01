@@ -29,6 +29,20 @@ interface Stand { kind: 'job' | 'trial'; id: string; at: Halt; jobs: Job[]; def:
 type Mode = 'free' | 'first' | 'job' | 'line' | 'trial'
 
 let C: Ctx, router: Router, plan: Planner, atlas: Atlas, S: Save = fresh(), marks: Marks, find: Find, ghost: GhostRider, auto: Auto, store: Storage | null = null
+let biryaniStory = 0, biryaniDist = 0, biryaniPick = 0, biryaniChaseT = 0, biryaniHornT = 0, biryaniTimer = 0, biryaniBranch = 0, biryaniLocked = false
+let lockX = 0, lockY = 0, lockZ = 0, lockH = 0, lockSpeed = 0
+if (typeof window !== 'undefined') window.addEventListener('keydown', e => {
+  if (!biryaniLocked) return
+  const t = e.target as HTMLElement | null
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return
+  if (!e.repeat && (biryaniStory === 2 || biryaniStory === 3) && (e.key === '1' || e.key === '2')) {
+    biryaniPick = e.key === '2' ? 2 : 1; e.preventDefault(); e.stopPropagation(); return
+  }
+  if (!e.repeat && biryaniStory === 4 && (e.key === '1' || e.code === 'Space' || e.code === 'Enter')) {
+    biryaniPick = 1; e.preventDefault(); e.stopPropagation(); return
+  }
+  if (/^(Key[WASD]|Arrow|Shift|Space)/.test(e.code)) { e.preventDefault(); e.stopPropagation() }
+}, true)
 let mode: Mode = 'free', run: JobRun | null = null, trial: TrialRun | null = null, best: Ghost | null = null, first: FirstRide | null = null, stand: Stand | null = null, goal: Goal | null = null
 let quiet = false, wantYes = false, wantStop = false, dirty = false, saveIn = 5, cardLeft = 0, slow = 0, ms = 0, was = { metres: 0, near: 0 }, lineAt = 0, seenV = -1, lx = 0, lz = 0, still = 0, belled = false, told = 0, clock = 0, homeHour = 0
 const stands: Stand[] = [], motion = new Motion(), skill = new Skill(), tail = new Tail(), courses = new Map<string, Course>(), hands: Hands = { throttle: 0, brake: 0, steer: 0, horn: false }, ghostAt = { x: 0, y: 0, z: 0, heading: 0, lean: 0 }, leaving = new Map<string, boolean>()
@@ -71,7 +85,7 @@ const meter = (m: Meter, value: number, n: number, unit: string, tone: Tone) => 
 function put(g: Goal, x: number, y: number, z: number, name: string) { g.x = x; g.y = y; g.z = z; g.target = name }
 
 // ---- jobs
-const jobOf = (s: Stand) => { let b = s.jobs[0], n = 1e9; for (const j of s.jobs) { const k = S.jobs[j.id]?.n ?? 0; if (k < n) { n = k; b = j } } return b }
+const jobOf = (s: Stand) => { const f = s.jobs.find(j => j.id === 'biryani-thub'); if (f) return f; let b = s.jobs[0], n = 1e9; for (const j of s.jobs) { const k = S.jobs[j.id]?.n ?? 0; if (k < n) { n = k; b = j } } return b }
 function offer(s: Stand | null) {
   if (!s) { if (game.prompt) { game.prompt = null; changed() } return }
   if (s.kind === 'job') { const j = jobOf(s); game.prompt = { key: 'E', icon: (j.rules ?? RULES[j.kind]).icon, title: `${j.who}: ${j.title}`, sub: j.ask, line: LINES[j.say] }; say(s.at, j.say) }
@@ -83,13 +97,93 @@ function say(at: { mx: number; mz: number; y: number }, id: Job['say'], force = 
 function startJob(s: Stand, j: Job) {
   const p = C.player; mode = 'job'; run = new JobRun(j, atlas, plan, p.vehicle, p); seenV = -1; const r = run.rules, g = goal = newGoal('job', j.id, r.icon, j.title, j.who); g.steps = j.to.length; g.task = j.to[0].task; put(g, run.halt.mx, run.halt.y, run.halt.mz, nameOf(run.halt.id))
   if (r.heat) g.meters.push({ id: 'heat', label: r.heat.label, value: 1, text: '', tone: 'good', n: -1 }); if (r.spill) g.meters.push({ id: 'load', label: r.spill.label, value: 1, text: '', tone: 'good', n: -1 })
+  if (j.kind === 'biryani') { resetBiryani(); belled = false }
   if (r.follow) { void auto.load(); const h = s.at; tail.start(h.x + (h.mx - h.x) * 0.55, h.y, h.z + (h.mz - h.z) * 0.55, h.heading); told = 0 }
   moment(j); game.goal = g; game.prompt = null; s.rest = true; stand = null; sound('ui_yes'); changed()
 }
 const nameOf = (id: string) => place(id)?.name ?? (id === 'lake-gate' ? 'the lake gate' : id)
 const jobGoal = () => { const r = run!, g = goal!; g.step = r.i + 1; put(g, r.halt.mx, r.halt.y, r.halt.mz, nameOf(r.halt.id)) }
+function resetBiryani() { biryaniStory = 0; biryaniDist = 0; biryaniPick = 0; biryaniChaseT = 0; biryaniHornT = 0; biryaniTimer = 0; biryaniBranch = 0; biryaniLocked = false; tail.chase = false }
+function biryaniStep(dt: number, p: Ctx['player'], r: JobRun, g: Goal) {
+  const hornTap = belled || C.input.pressed('KeyH'); belled = false
+  const picked = biryaniPick; biryaniPick = 0
+  if (biryaniStory === 0) {
+    tail.update(dt, p); r.astray = 0; biryaniDist += Math.abs(p.speed) * dt
+    if (biryaniDist > 18 && Math.abs(p.speed) >= 8.5) {
+      biryaniStory = 1; biryaniChaseT = 0; biryaniHornT = 2.2; tail.chase = true
+      C.bus.emit('horn', { x: tail.x, y: tail.y, z: tail.z, kind: 'auto', by: 'traffic' })
+      game.prompt = { key: 'H', icon: 'auto', title: 'An auto is chasing you!', sub: 'It matched your speed. Honk to pull over or wait for it to catch up.', line: null }; changed()
+    }
+    return
+  }
+  if (biryaniStory === 1) {
+    tail.update(dt, p); r.astray = 0; biryaniChaseT += dt; biryaniHornT -= dt
+    if (biryaniHornT <= 0) { biryaniHornT = 2.2; C.bus.emit('horn', { x: tail.x, y: tail.y, z: tail.z, kind: 'auto', by: 'traffic' }) }
+    if ((hornTap || tail.gap < 10 || biryaniChaseT > 4.2) && p.mode !== 'crash') {
+      biryaniStory = 2; biryaniLocked = true; tail.chase = false
+      lockX = p.x; lockY = p.y; lockZ = p.z; lockH = p.heading; lockSpeed = Math.max(0, p.speed)
+      C.bus.emit('horn', { x: tail.x, y: tail.y, z: tail.z, kind: 'auto', by: 'traffic' })
+      game.prompt = {
+        key: '', icon: 'auto',
+        title: 'Auto guy: Arey yaar kya chahiye tujhe?',
+        sub: 'He cuts you off and blocks your lane.',
+        line: null,
+        choices: [
+          { key: '1', label: 'Sorry bhai, just delivering biryani' },
+          { key: '2', label: 'My bad, urgent biryani delivery!' },
+        ],
+      }; changed()
+    }
+    return
+  }
+  if (biryaniLocked) {
+    const rad = lockH * Math.PI / 180, fx = Math.sin(rad), fz = -Math.cos(rad), rx = Math.cos(rad), rz = Math.sin(rad)
+    lockSpeed = Math.max(0, lockSpeed - dt * 12)
+    lockX += fx * lockSpeed * dt; lockZ += fz * lockSpeed * dt
+    lockY = C.ground.at(lockX, lockZ, lockY + 0.8).y
+    p.x = lockX; p.y = lockY; p.z = lockZ; p.heading = lockH
+    p.speed = lockSpeed; p.vx = fx * lockSpeed; p.vz = fz * lockSpeed; p.vy = 0; p.lean = 0
+    const tx = lockX + fx * 3.1 + rx * 2.7, tz = lockZ + fz * 3.1 + rz * 2.7
+    const th = (lockH - 22) * Math.PI / 180, gl = Math.min(1, dt * 4.5)
+    tail.x += (tx - tail.x) * gl; tail.z += (tz - tail.z) * gl; tail.y = C.ground.at(tail.x, tail.z, lockY + 0.8).y
+    let dh = th - tail.heading; dh -= Math.round(dh / (2 * Math.PI)) * 2 * Math.PI; tail.heading += dh * gl
+    tail.speed = lockSpeed; tail.gap = Math.hypot(lockX - tail.x, lockZ - tail.z); tail.astray = 0; r.astray = 0
+    g.left = r.distance(p); g.time = r.left; g.limit = r.limit
+    if (biryaniStory === 2 && picked > 0) {
+      biryaniBranch = picked; biryaniStory = 3
+      game.prompt = {
+        key: '', icon: 'auto',
+        title: 'Auto guy: Damnn its biryani?? Lemme get some!',
+        sub: biryaniBranch === 1 ? 'He sniffs the air and grins at your bag.' : 'He hears "biryani" and immediately leans over.',
+        line: null,
+        choices: [
+          { key: '1', label: 'Bhaag bsdk, haath mat laga!' },
+          { key: '2', label: 'Chup chap nikal be!' },
+        ],
+      }; changed()
+    } else if (biryaniStory === 3 && picked > 0) {
+      biryaniBranch = picked; biryaniStory = 4; biryaniTimer = 3.5
+      game.prompt = {
+        key: '', icon: 'auto',
+        title: biryaniBranch === 1 ? 'Auto guy: Okay tikhe tikhe...' : 'Auto guy: Arey gussa kyun ho raha hai...',
+        sub: 'He backs off. Get the biryani to T-Hub!',
+        line: null,
+        choices: [{ key: '1', label: 'Ride to T-Hub' }],
+      }; changed()
+    } else if (biryaniStory === 4) {
+      biryaniTimer -= dt
+      if (picked > 0 || biryaniTimer <= 0) {
+        biryaniStory = 5; biryaniLocked = false; game.prompt = null; changed()
+      }
+    }
+    return
+  }
+  r.astray = 0
+}
 function jobStep(dt: number, p: Ctx['player']) {
-  const r = run!, g = goal!, j = r.job, ev = r.update(dt, p, motion); if (r.routeV !== seenV) { seenV = r.routeV; lay(g, r.follow.route) }
+  const r = run!, g = goal!, j = r.job
+  if (j.kind === 'biryani' && biryaniLocked) { biryaniStep(dt, p, r, g); return }
+  const ev = r.update(dt, p, motion); if (r.routeV !== seenV) { seenV = r.routeV; lay(g, r.follow.route) }
   g.offRoute = r.follow.off > astray(p.x, p.z)
   g.routeAt = r.follow.i; g.left = r.distance(p); g.time = r.left; g.limit = r.limit
   const h = r.rules.heat, l = r.rules.spill; let k = 0
@@ -97,12 +191,15 @@ function jobStep(dt: number, p: Ctx['player']) {
   if (l) { const q = (r.load - l.keep) / (1 - l.keep); meter(g.meters[k], r.load, Math.round(r.load * 100), ' %', q > 0.55 ? 'good' : q > 0.25 ? 'warn' : 'bad') }
   if (j.until !== undefined && hourTo !== hourTo && r.metres > 0 && j.hours) { let done = -g.left; for (let i = 0; i <= r.i; i++) done += r.legs[i]?.len ?? 0; const a = Math.max(0, Math.min(1, done / r.metres)), want = j.hours[0] + (j.until - j.hours[0]) * a, gap = hourGap(want % 24); if (gap > 0) C.env.hour = (C.env.hour + Math.min(gap, dt * 0.02 + gap * dt * 0.3)) % 24 }
   if (r.phase === 'ride') { const s = r.stop; if (s.how === 'photo') { const d = Math.hypot(p.x - r.halt.x, p.z - r.halt.z); let a = ((s.look! - p.heading) % 360 + 540) % 360 - 180; task(g, d > PHOTO.reach || Math.abs(p.y - r.halt.y) > 4 ? s.task : Math.abs(p.speed) > 0.9 ? 'Here is good. Stop for the picture' : Math.abs(a) > PHOTO.turn ? a > 0 ? 'Turn the bike a little to the right' : 'Turn the bike a little to the left' : 'Hold still') } else task(g, s.task) }
-  if (r.rules.follow) { tail.update(dt, p); r.astray = tail.astray; if (tail.gap > 55 && clock - told > 14) { told = clock; C.bus.emit('horn', { x: tail.x, y: tail.y, z: tail.z, kind: 'auto', by: 'traffic' }); C.bus.emit('toast', { text: `${j.who} is falling behind`, sub: 'Slow down until you hear the engine.' }) } }
+  if (r.rules.follow) {
+    if (j.kind === 'biryani') biryaniStep(dt, p, r, g)
+    else { tail.update(dt, p); r.astray = tail.astray; if (tail.gap > 55 && clock - told > 14) { told = clock; C.bus.emit('horn', { x: tail.x, y: tail.y, z: tail.z, kind: 'auto', by: 'traffic' }); C.bus.emit('toast', { text: `${j.who} is falling behind`, sub: 'Slow down until you hear the engine.' }) } }
+  }
   if (ev === 'stop') { sound('ui_gate'); jobGoal(); if (j.kind === 'heritage') tell(place(r.halts[r.i - 1].id)); changed() }
   else if (ev === 'done') endJob(true); else if (ev === 'fail') endJob(false)
 }
 function endJob(ok: boolean) {
-  const r = run!, j = r.job; mode = 'free'; run = null; goal = null; game.goal = null; moreOver(j); dirty = true; const at = r.halt, bits: string[] = []; for (const s of stands) if (Math.hypot(s.at.mx - C.player.x, s.at.mz - C.player.z) < 30) s.rest = true
+  const r = run!, j = r.job; mode = 'free'; run = null; goal = null; game.goal = null; resetBiryani(); moreOver(j); dirty = true; const at = r.halt, bits: string[] = []; for (const s of stands) if (Math.hypot(s.at.mx - C.player.x, s.at.mz - C.player.z) < 30) s.rest = true
   if (ok) {
     const pay = r.pay(S.streak), b = S.jobs[j.id] ?? { n: 0, best: 0 }; S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak); S.rupees += pay; S.jobs[j.id] = { n: b.n + 1, best: Math.max(b.best, pay) }
     bits.push(mmss(r.t)); if (r.rules.heat) bits.push(`${Math.round(r.heat)} ${r.rules.heat.unit}`); else if (r.rules.spill) bits.push(`${r.rules.spill.label} ${Math.round(r.load * 100)} %`); if (S.streak > 1) bits.push(`${S.streak} in a row`)
@@ -218,7 +315,7 @@ const sys: System = {
     ctx.bus.on('vehicle', e => { const v = e.id as Vehicle; if (v !== 'cycle' && v !== 'scooter' && v !== 'bullet' && v !== 'car') return; if (mode === 'line' || mode === 'trial') endTrial('A new ride, a new clock'); S.vehicle = v; game.vehicle = v; dirty = true; ready = 0 })
     ctx.bus.on('meal', () => { S.meals++; game.meals = S.meals; dirty = true })
     ctx.bus.on('bell', () => { belled = true }); ctx.bus.on('horn', e => { if (e.by === 'player') belled = true }); addEventListener('pagehide', () => { if (game.ready) keep(C.player) }); document.addEventListener('visibilitychange', () => { if (document.hidden && game.ready) keep(C.player) })
-    act.yes = () => { wantYes = true }; act.stop = () => { wantStop = true }; act.resume = () => { if (S.at) { const a = S.at; void goTo(a.x, a.y, a.z, a.heading); game.canResume = false; changed() } }
+    act.yes = () => { wantYes = true }; act.choice = i => { if (biryaniStory === 2 || biryaniStory === 3 || biryaniStory === 4) biryaniPick = i + 1 }; act.stop = () => { wantStop = true }; act.resume = () => { if (S.at) { const a = S.at; void goTo(a.x, a.y, a.z, a.heading); game.canResume = false; changed() } }
     act.teach = () => { stopAll(); const e = C.env; e.hour = 16.4; void goTo(toX(BEGIN.lon), 1e9, toZ(BEGIN.lat), BEGIN.heading).then(startFirst) }
     act.forget = () => { stopAll(); S = fresh(); S.taught = true; was.metres = skill.metres; was.near = skill.near; leaving.clear(); try { store?.removeItem(KEY) } catch { /* nothing kept, nothing to forget */ } lists() }
     lx = p.x; lz = p.z; if (free && !S.taught && q.get('freeze') !== '1' && p.mode !== 'free') startFirst(); lists(); game.ready = true
@@ -232,7 +329,7 @@ const sys: System = {
   stats: () => ({ ms: +ms.toFixed(3), marks: marks?.n ?? 0, places: S.places.length, courses: courses.size }),
 }
 let ready = 0
-function stopAll() { if (mode === 'job') { const j = run!.job; mode = 'free'; run = null; goal = null; game.goal = null; moreOver(j) } else if (mode === 'line' || mode === 'trial') endTrial('The clock was stopped'); else if (mode === 'first') endFirst('stop'); offer(null); stand = null; changed() }
+function stopAll() { if (mode === 'job') { const j = run!.job; mode = 'free'; run = null; goal = null; game.goal = null; resetBiryani(); moreOver(j) } else if (mode === 'line' || mode === 'trial') endTrial('The clock was stopped'); else if (mode === 'first') endFirst('stop'); offer(null); stand = null; changed() }
 function step(dt: number, p: Ctx['player']) {
   clock += dt; quietFor -= dt; plan.step(40); motion.update(p, dt); if (motion.crashed) { S.falls++; dirty = true }
   const moved = Math.hypot(p.x - lx, p.z - lz); lx = p.x; lz = p.z; still = Math.abs(p.speed) < 0.3 && p.mode === 'ride' ? still + dt : 0
@@ -272,7 +369,7 @@ function draw(ctx: Ctx, p: Ctx['player']) {
     const n = trial.c.gates.length; for (let k = 0; k < 4; k++) { const gi = trial.i - 1 + k, g = trial.c.gates[gi]; if (!g || (k === 0 && passed <= 0)) continue; const o = k * 8, a = k === 0 ? passed * 2 : k === 1 ? 1 : k === 2 ? 0.45 : 0.22, col = k === 0 ? TINT.done : gi === n - 1 ? TINT.job : k === 1 ? TINT.trial : TINT.next, H = k === 0 ? 3.4 + (0.5 - passed) * 3 : 3.4; m.post(G[o], G[o + 1], G[o + 2], H, col, a); m.post(G[o + 3], G[o + 4], G[o + 5], H, col, a); if (k) m.line(g.x, G[o + 6], g.z, g.hw, g.heading * Math.PI / 180, col, a * 0.85, 0, 0, gi === n - 1) }
     if (best && mode === 'trial') { const s = Math.min(trial.t, best.secs); best.at(s, ghostAt); const d = Math.hypot(ghostAt.x - p.x, ghostAt.z - p.z); ghost.show(trial.veh, ghostAt.x, ghostAt.y, ghostAt.z, ghostAt.heading, ghostAt.lean, ramp(d, 120, 260) * Math.min(1, 0.15 + d / 5) * (trial.t > best.secs ? Math.max(0, 1 - (trial.t - best.secs)) : 1)) } else ghost.hide()
   }
-  if (run?.rules.follow) { const g = under(tail.x, tail.y, tail.z), s = Math.sin(tail.heading), c = -Math.cos(tail.heading); auto.place(tail.x, g.y, tail.z, tail.heading, Math.atan(g.gx * s + g.gz * c)); if (auto.ready) ctx.movers.add(tail.x, g.y, tail.z, tail.heading, 1.34, 0.76, 1.72, s * tail.speed, c * tail.speed, MOVER.VEHICLE, 480, 90001) } else if (auto.group.visible && Math.hypot(tail.x - e.x, tail.z - e.z) > 90) auto.hide()
+  if (run?.rules.follow && !(run.job.kind === 'biryani' && biryaniStory >= 5)) { const g = under(tail.x, tail.y, tail.z), s = Math.sin(tail.heading), c = -Math.cos(tail.heading); auto.place(tail.x, g.y, tail.z, tail.heading, Math.atan(g.gx * s + g.gz * c)); if (auto.ready) ctx.movers.add(tail.x, g.y, tail.z, tail.heading, 1.34, 0.76, 1.72, s * tail.speed, c * tail.speed, MOVER.VEHICLE, 480, 90001) } else if (auto.group.visible && Math.hypot(tail.x - e.x, tail.z - e.z) > 90) auto.hide()
   if (hid >= 0 && taken <= 0) { const h = spots[hid], d = Math.hypot(h.mx - e.x, h.mz - e.z); m.glint(h.mx, h.y + 0.55, h.mz, 0.5, TINT.find, ramp(d, 45, 80), hid * 0.21) }
   m.end()
 }

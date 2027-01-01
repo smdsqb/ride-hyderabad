@@ -33,7 +33,8 @@ export interface Goal {
 /** One line in Telugu or Hindi, always with how it sounds and what it means. */
 export interface Line { text: string; lang: 'te' | 'hi'; roman: string; mean: string }
 /** Something to press. Show it near the bottom middle: "[E] Talk to Salma Aunty · Lunch for T-Works". */
-export interface Prompt { key: string; title: string; sub: string; icon: string; line: Line | null }
+export interface Choice { key: string; label: string }
+export interface Prompt { key: string; title: string; sub: string; icon: string; line: Line | null; choices?: Choice[] }
 /** Shown once, for `secs` seconds, then gone. For places, finished jobs, found things, awards. Never needs a click. */
 export interface Card {
   kind: 'place' | 'job' | 'fail' | 'trial' | 'found' | 'award'
@@ -74,6 +75,7 @@ export const game: Game = {
 /** Buttons. Safe to call at any time, also before the game is ready. Keys E (yes) and X (stop) do the same as `yes` and `stop`. */
 export const act = {
   /** take the offer in `game.prompt` */ yes: () => {},
+  /** pick a clickable story choice by index */ choice: (_i: number) => {},
   /** give up the job or trial, or skip the first ride */ stop: () => {},
   /** put the rider back where they stopped last time */ resume: () => {},
   /** start the guided first ride again */ teach: () => {},

@@ -30,5 +30,7 @@ export const LINES = {
   okHi: hi('कोई बात नहीं', 'koī bāt nahī̃', 'Never mind'),
   noTension: hi('टेंशन नक्को लो', 'ṭenshan nakko lo', 'Do not worry (Hyderabadi Dakhni)'),
   again: te('మళ్ళీ కలుద్దాం', 'maḷḷī kaluddāṁ', 'See you again'),
+  biryaniHot: te('నిజమైన హైదరాబాద్ బిర్యానీ ఇదే!', 'nijamaina haidarābād biryānī idē!', 'Yeah, true Hyderabad biryani right here—makes you wanna kill people for it!'),
+  biryaniThief: hi('अरे मेरी बिरयानी!', 'are merī biryānī!', 'Hey, my biryani!'),
 } satisfies Record<string, Line>
 export type LineId = keyof typeof LINES

@@ -527,6 +527,7 @@ export class Crowd {
     // the two nearest whose way is free of rails and walls; if everybody stands behind one, the two nearest all the same
     for (const strict of [true, false]) for (let k = 0; k < 14 && b < 0; k++) { let c = -1, dc = 32; for (let i = 0; i < this.max; i++) if (!L[i]) { const d = Math.hypot(this.x[i] - X, this.z[i] - Z); if (d < dc) { dc = d; c = i } } if (c < 0) { if (strict) for (let i = 0; i < this.max; i++) if (L[i] === 2) L[i] = 0; break } if (strict && !this.clearWay(c, X, Z)) { L[c] = 2; continue } L[c] = 1; if (a < 0) a = c; else b = c }
     for (const i of [a, b]) if (i >= 0) { this.leaveSlot(i); if (this.lead[i] === i && this.size[i] > 1) this.handOver(i); this.lead[i] = i; this.size[i] = 1; this.st[i] = ST.HELP; this.t[i] = i === a ? 0.35 : 0.8; this.aidBx[i] = 1e6; this.aidX[i] = this.aidZ[i] = 1e6; this.hold[i] = 0; this.act[i] = AID.COME; this.face[i] = NaN }
+    if (this.biryaniActive && a >= 0) { this.biryaniThief = a; this.biryaniStolen = false }
   }
   private passed = new Uint8Array(MAXP);
   /** No rail, wall or post on the straight line from a person to a point (the last metre and a half may be the bike itself). */
@@ -546,6 +547,7 @@ export class Crowd {
   }
   /** distance to the line from wheel to wheel of the rider's machine, which lies about half a metre to one side of it or the other */
   private machine(x: number, z: number, r: Rider, hx: number, hz: number) { const dx = x - r.x, dz = z - r.z, al = Math.max(-0.75, Math.min(0.75, dx * hx + dz * hz)); return Math.hypot(dx - hx * al, dz - hz * al) }
+  biryaniActive = false; private biryaniThief = -1; private biryaniStolen = false;
   private aidX = new Float32Array(MAXP); private aidZ = new Float32Array(MAXP); private aidBx = new Float32Array(MAXP); private aidBz = new Float32Array(MAXP); private aidWay = new Int8Array(MAXP)
   /** Who has started to help comes, bends down, says something and only then goes, even if the rider is up by then. Only a rider who rides off is let go. */
   private help(i: number, dt: number, r: Rider) {
@@ -557,11 +559,12 @@ export class Crowd {
         const v = D > 5 ? 4.2 : D > 2.2 ? 2.8 : 1.4; let gx = px / D * v, gz = pz / D * v; const al = Math.max(-0.75, Math.min(0.75, (this.x[i] - r.x) * hx + (this.z[i] - r.z) * hz))
         for (const [ox, oz, R] of [[bx, bz, 1.3], [r.x + hx * al, r.z + hz * al, 1.05]]) { const ex = this.x[i] - ox, ez = this.z[i] - oz, e = Math.hypot(ex, ez) || 1e-3; if (e > R + 0.5) continue; const into = -(gx * ex + gz * ez) / e; if (into <= 0) continue; const k = Math.min(1, (R + 0.5 - e) / 0.5), side = this.aidWay[i]; gx += ex / e * into * k; gz += ez / e * into * k; gx += -ez / e * side * into * k * 0.9; gz += ex / e * side * into * k * 0.9 }
         this.gx[i] = gx; this.gz[i] = gz; this.face[i] = NaN
-      } else { this.act[i] = AID.BEND; this.t[i] = r.crash ? this.between(2.2, 3.2) : 1.4; this.say(i, SAY.HELP) }
+      } else if (i === this.biryaniThief && !this.biryaniStolen) { this.biryaniStolen = true; this.act[i] = AID.TALK; this.t[i] = 4; this.say(i, SAY.HELP) } else { this.act[i] = AID.BEND; this.t[i] = r.crash ? this.between(2.2, 3.2) : 1.4; this.say(i, SAY.HELP) }
       if (this.hold[i] < 18 && !(d > 5 && !r.crash && r.speed > 2.5)) return // a fallen bike still slides: that is not riding off
     } else {
       this.face[i] = to; this.want[i] = this.act[i] === AID.BEND ? CLIP.HELP : CLIP.TALK; if (this.act[i] === AID.BEND && this.t[i] <= 0 && !r.crash) { this.act[i] = AID.TALK; this.t[i] = this.between(1.8, 3) }
       if (r.crash && moved > 0.9 && this.hold[i] < 18) { this.post(i, r); if (Math.hypot(this.aidX[i] - this.x[i], this.aidZ[i] - this.z[i]) > 0.7) { this.act[i] = AID.COME; this.t[i] = 0; return } } // he is thrown on, or gets up and walks to his bike
+      if (i === this.biryaniThief && this.biryaniStolen && this.t[i] > 0) { this.gx[i] = -dx / d * 4.2; this.gz[i] = -dz / d * 4.2; this.face[i] = NaN; return }
       if (d < 0.85) { this.gx[i] = -dx / d * 0.9; this.gz[i] = -dz / d * 0.9; this.want[i] = CLIP.IDLE }
       if ((this.act[i] === AID.BEND || this.t[i] > 0) && d < 6) return
     }

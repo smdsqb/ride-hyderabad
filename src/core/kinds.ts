@@ -35,8 +35,7 @@ export const PROPS = ['wire',
   'chair', 'crate', 'bottle_crate', 'water_can', 'gas_cyl', 'carton', 'sack', 'tyre', 'basket', 'bucket', 'steel_plate', 'pan_small', 'glass_tea', 'jar', 'orange', 'apple', 'puri', 'coconut', 'rail_arch',
   'bus_shelter_long', 'wall_precast', 'wall_paint', 'totem', 'pylon', 'police_umbrella', 'bollard_bronze', 'bollard_wires', 'post_red', 'bin_brown', 'planter_bench', 'rail_picket', 'site_mixer', 'site_tanker',
   'lamp_bow2', 'lamp_bow1', 'coil_a', 'coil_b', 'coil_c', 'coil_d', 'tea_kiosk', 'bin_twin',
-  'median_box', 'lane_arch', 'fastfood', 'idli_bike', 'banana_table', 'helmet_rack', 'auto_stand', 'police_kiosk', 'gate_mirror', 'plot_notice', 'nopark_board',
-] as const
+  'median_box', 'lane_arch', 'fastfood', 'idli_bike', 'banana_table', 'helmet_rack', 'auto_stand', 'police_kiosk', 'gate_mirror', 'plot_notice', 'nopark_board', 'biryani_stall'] as const
 export type PropName = typeof PROPS[number]
 export const PROP0 = 100
 export const PROP = Object.fromEntries(PROPS.map((k, i) => [k, PROP0 + i])) as Record<PropName, number>

@@ -1,4 +1,5 @@
 // Puts the placed things into the world as tiles come and go, and gives them their life: collision, opening hours, shutters, booms, lamps, knocks.
+import { TILE, tileKey, toX, toZ } from '../core/geo'
 import { PROPS, PROP0 } from '../core/kinds'
 import { MOVER } from '../core/movers'
 import type { Ctx, TileKey } from '../core/types'
@@ -53,6 +54,31 @@ export class Town {
       const i = F.add(k, x, y, z, h, sc, sx, M.tints ? M.tints[Math.floor(u * M.tints.length)] : 0xffffff, tb); ids.push(i); if (part) this.solid(r, M, S); if (sig) posts.push({ i, x, z, h, node: r[7] ?? 0, edge: r[8] ?? 0 })
       if (M.lamp && !M.hours && !dark) this.lamp(T.lamps[part], r, M); if (HIDE.has(n)) small.push({ i, x, z, n }); if (SEATS.has(n)) T.seats[part].push({ x, y, z, heading: (h + 180) % 360, kind: n }); if (n.startsWith('bus_shelter')) T.stops[part].push({ x, y, z, heading: (h + 180) % 360, kind: n }); if (boom) this.boom(key, T, ids, r); if (M.hours) this.shop(key, T, part, r, i, k, M)
     }
+    if (part && F.id.biryani_stall !== undefined && !T.shops.some(o => o.kind === 'biryani_stall')) {
+      const gx = toX(78.3778990), gz = toZ(17.4472460)
+      const n = this.ctx.roads?.edges?.length
+        ? this.ctx.roads.nearest(gx, gz, 110, undefined, e => !e.bridge && !e.tunnel && /^(trunk|primary|secondary|tertiary|residential|link)$/.test(e.cls))
+          ?? this.ctx.roads.nearest(gx, gz, 170, undefined, e => !e.bridge && !e.tunnel)
+        : null
+      let bx = gx, bz = gz, by = 0, bh = 0
+      if (n) {
+        const e = this.ctx.roads.edges[n.edge], hw = (e.w || 7) / 2, side = e.oneway ? -1 : n.side > 0 ? 1 : -1
+        const out = hw + 3.8, sn = Math.sin(n.heading), cs = Math.cos(n.heading)
+        bx = n.x + cs * side * out; bz = n.z + sn * side * out; by = n.y
+        bh = (n.heading * 180 / Math.PI + (side > 0 ? 90 : -90) + 360) % 360
+      }
+      if (key === tileKey(Math.floor(bx / TILE), Math.floor(bz / TILE))) {
+        const gy = this.ctx.ground.at(bx, bz, by + 0.8).y
+        if (gy > -100 && (!n || Math.abs(gy - by) < 5)) by = gy
+        const k = F.id.biryani_stall, M = F.meta[k], bi = F.add(k, bx, by, bz, bh, 1, 1, 0xb8432f, 0xffffff)
+        ids.push(bi)
+        if (M.solid && !M.loose) for (const sl of M.solid) {
+          if (sl.length <= 4) { const [a, b] = at(bx, bz, bh, sl[0], sl[1]); S.addCircle(a, b, sl[2], by - 0.5, by + sl[3]) }
+          else { const [a, b] = at(bx, bz, bh, sl[0], sl[1]), [c, d] = at(bx, bz, bh, sl[2], sl[3]); S.addWall(a, b, c, d, by - 0.5 + (sl[5] ?? 0), by + sl[4]) }
+        }
+        this.shop(key, T, part, [0, bx, by, bz, bh, 1, 777] as unknown as Row, bi, k, M)
+      }
+    }
     if (part) S.end(); if (posts.length) this.posts.add(key + part, posts); if (wires.length) this.wires.add(key + part, wires); this.lampVer++; this.ms.tile = Math.max(this.ms.tile, performance.now() - c); if (!part) return
     for (const s of small) { let b: Shop | null = null, bd = 16; for (const o of T.shops) { const d = (o.x - s.x) ** 2 + (o.z - s.z) ** 2; if (d < bd) { bd = d; b = o } } if (b) { b.with.push(s.i); if (STOOLS.has(s.n)) { const o = F.a; b.stools.push({ x: s.x, y: o[s.i * 12 + 1], z: s.z, heading: (Math.atan2(b.x - s.x, -(b.z - s.z)) / D + 360) % 360 }) } } }
     for (const s of T.shops) this.set(s, this.isOpen(s), true); own.set(key, T.shops, T.booms, T.seats.flat(), T.stops.flat())
@@ -63,8 +89,8 @@ export class Town {
   }
   private lamp(to: Lamp[], r: Row, M: Meta) { const L = M.lamp!; const two = L.at?.length === 2; for (const o of two ? [[0, 0]] : L.at ?? [[0, 0]]) { const [a, b] = at(r[1], r[3], r[4], o[0] * r[5], o[1] * r[5]); to.push({ x: a, z: b, y: r[2] + L.h * r[5], h: L.h * r[5], p: L.p * (two ? TWIN : 1), at: moment(r[1], r[3]), rgb: L.c ?? [1, 0.95, 0.86], along: r[4] * D, long: L.long }) } }
   private shop(key: string, T: Tile, part: 0 | 1, r: Row, i: number, k: number, M: Meta) {
-    const [, x, y, z, h, , seed] = r, u = hash(seed + 9.3), F = this.F, n = F.names[k], hours = [M.hours![0] + (u - 0.5), M.hours![1] + (hash(seed + 4.4) - 0.5) * 1.5] as const, P = (lx: number, lz: number, head: number): Place => { const [a, b] = at(x, z, h, lx, lz); return { x: a, y, z: b, heading: (head + 360) % 360 } }, lamps: Lamp[] = []; if (M.lamp) this.lamp(lamps, r, M)
-    const s: Shop = { part, id: key + ':' + i, kind: n, x, y, z, heading: h, hours, open: true, vendor: n === 'pan_shop' ? P(0, -0.2, h + 180) : P(0.2, -1.05, h + 180), door: n === 'pan_shop' ? [P(0.7, -0.2, h + 90), P(1.5, -0.2, h + 90)] : undefined, customers: [P(-0.55, 1.25, h), P(0.35, 1.35, h), P(1.0, 1.55, h - 20)], stools: [], i, kind0: k, with: [], roll: -1, shut: 0, keep: u < 0.62 && !M.gone, rnd: u, lamps, r: F.lib.bounds[n][0], hw: ext(M, 0), hd: ext(M, 1), cool: 0, lag: 0, spill: M.spill }
+    const [, x, y, z, h, , seed] = r, u = hash(seed + 9.3), F = this.F, n = F.names[k], hours = n === 'biryani_stall' ? ([0, 24.1] as const) : ([M.hours![0] + (u - 0.5), M.hours![1] + (hash(seed + 4.4) - 0.5) * 1.5] as const), P = (lx: number, lz: number, head: number): Place => { const [a, b] = at(x, z, h, lx, lz); return { x: a, y, z: b, heading: (head + 360) % 360 } }, lamps: Lamp[] = []; if (M.lamp) this.lamp(lamps, r, M)
+    const s: Shop = { part, id: key + ':' + i, kind: n, x, y, z, heading: h, hours, open: true, vendor: n === 'pan_shop' ? P(0, -0.2, h + 180) : P(0.2, -1.05, h + 180), door: n === 'pan_shop' ? [P(0.7, -0.2, h + 90), P(1.5, -0.2, h + 90)] : undefined, customers: n === 'biryani_stall' ? [P(-0.85, 1.25, h + 15), P(-0.15, 1.2, h), P(0.55, 1.25, h - 10), P(1.2, 1.4, h - 30), P(-1.55, 1.55, h + 35), P(-0.7, 2.05, h + 10), P(0.15, 2.0, h - 5), P(0.95, 2.15, h - 25), P(-1.45, 0.35, h + 75), P(1.55, 0.35, h - 75), P(-2.2, 1.15, h + 45), P(2.1, 1.2, h - 45)] : [P(-0.55, 1.25, h), P(0.35, 1.35, h), P(1.0, 1.55, h - 20)], stools: [], i, kind0: k, with: [], roll: -1, shut: 0, keep: u < 0.62 && !M.gone, rnd: u, lamps, r: F.lib.bounds[n][0], hw: ext(M, 0), hd: ext(M, 1), cool: 0, lag: 0, spill: M.spill }
     if (n === 'pan_shop') { s.roll = F.add(F.id.shutter, x, y, z, h, 1, 0.05); T.ids[part].push(s.roll); const [a, b] = at(x, z, h, 0, 0.665); this.hang(s.roll, a, y + 2.38, b, h, -Math.PI / 2) } T.shops.push(s)
   }
   /** Places a flat thing whose length runs along its own x axis, turned by `a` in its upright plane. */

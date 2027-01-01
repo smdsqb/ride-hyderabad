@@ -84,17 +84,17 @@ export class JobRun {
 
 /** A vehicle that follows the rider's own tracks, so it never leaves the road the rider took. */
 export class Tail {
-  x = 0; y = 0; z = 0; /** radians, 0 north, clockwise */ heading = 0; speed = 0; /** metres behind */ gap = 0; /** seconds out of sight */ astray = 0
+  x = 0; y = 0; z = 0; /** radians, 0 north, clockwise */ heading = 0; speed = 0; /** metres behind */ gap = 0; /** seconds out of sight */ astray = 0; chase = false
   private tx = new Float32Array(1024); private ty = new Float32Array(1024); private tz = new Float32Array(1024); private a = 0; private b = 0
-  start(x: number, y: number, z: number, heading: number) { this.x = x; this.y = y; this.z = z; this.heading = heading * Math.PI / 180; this.speed = 0; this.astray = 0; this.a = this.b = 0 }
+  start(x: number, y: number, z: number, heading: number) { this.x = x; this.y = y; this.z = z; this.heading = heading * Math.PI / 180; this.speed = 0; this.astray = 0; this.chase = false; this.a = this.b = 0 }
   update(dt: number, p: { x: number; y: number; z: number; speed: number }) {
     const M = 1023, l = (this.b - 1) & M; if (this.a === this.b || Math.hypot(p.x - this.tx[l], p.z - this.tz[l]) > 1.5) { this.tx[this.b & M] = p.x; this.ty[this.b & M] = p.y; this.tz[this.b & M] = p.z; this.b++; if (this.b - this.a > 1000) this.a = this.b - 1000 }
     const dx = p.x - this.x, dz = p.z - this.z; this.gap = Math.sqrt(dx * dx + dz * dz)
     // Pull off at most as an auto can, stop 6 m short of the rider.
-    const want = this.gap < 6 ? 0 : Math.min(10.5, (this.gap - 6) * 0.7 + Math.max(0, p.speed) * 0.4), acc = want > this.speed ? 1.6 : -4; this.speed = acc > 0 ? Math.min(want, this.speed + acc * dt) : Math.max(want, this.speed + acc * dt)
+    const want = this.chase ? (this.gap < 5 ? 0 : Math.max(12, Math.abs(p.speed) * 1.25 + (this.gap - 5) * 0.8)) : (this.gap < 6 ? 0 : Math.min(10.5, (this.gap - 6) * 0.7 + Math.max(0, p.speed) * 0.4)), acc = this.chase ? (want > this.speed ? 9 : -8) : (want > this.speed ? 1.6 : -4); this.speed = acc > 0 ? Math.min(want, this.speed + acc * dt) : Math.max(want, this.speed + acc * dt)
     let step = this.speed * dt
     while (step > 0 && this.a < this.b) { const k = this.a & M, ex = this.tx[k] - this.x, ez = this.tz[k] - this.z, d = Math.sqrt(ex * ex + ez * ez); if (d < 0.2) { this.a++; continue } const g = Math.min(1, step / d); this.x += ex * g; this.z += ez * g; this.y += (this.ty[k] - this.y) * g; let t = Math.atan2(ex, -ez) - this.heading; t -= Math.round(t / (2 * Math.PI)) * 2 * Math.PI; this.heading += t * Math.min(1, dt * 5); step -= d * g; if (g >= 1) this.a++; else break }
-    this.astray = this.gap > 120 ? this.astray + dt : Math.max(0, this.astray - dt * 3)
+    this.astray = this.chase ? 0 : this.gap > 120 ? this.astray + dt : Math.max(0, this.astray - dt * 3)
   }
 }
 /** Expected seconds of a job for the lists. */

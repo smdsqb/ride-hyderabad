@@ -107,7 +107,12 @@ export class Hud {
   /** The game layer changed something that moves things about. */
   private layout() {
     if (game.card && game.card !== this.lastCard) this.card(game.card); this.lastCard = game.card
-    const p = game.prompt; if (p) { const key = keyName(keyOf('yes')); this.prompt.replaceChildren(h<HTMLButtonElement>('button', { type: 'button', onclick: () => act.yes() }, this.device === 'touch' ? '' : h('kbd', this.device === 'pad' ? 'B' : p.key === 'E' ? key : p.key), h('span', h('b', p.title), p.sub ? h('small', p.sub) : ''))) } else if (this.prompt.firstChild) this.prompt.replaceChildren()
+    const p = game.prompt
+    if (p?.choices?.length) {
+      this.prompt.replaceChildren(h('div.story', h('div.story-head', h('b', p.title), p.sub ? h('small', p.sub) : ''), h('div.story-choices', ...p.choices.map((c, i) => h<HTMLButtonElement>('button', { type: 'button', onclick: () => act.choice(i) }, this.device === 'touch' || !c.key ? '' : h('kbd', c.key), h('span', c.label))))))
+    } else if (p) {
+      const key = keyName(keyOf('yes')); this.prompt.replaceChildren(h<HTMLButtonElement>('button', { type: 'button', onclick: () => act.yes() }, this.device === 'touch' ? '' : h('kbd', this.device === 'pad' ? 'B' : p.key === 'E' ? key : p.key), h('span', h('b', p.title), p.sub ? h('small', p.sub) : '')))
+    } else if (this.prompt.firstChild) this.prompt.replaceChildren()
     this.hintKey = '?'; this.hints()
   }
   /** One lesson at a time; gone for good once the key was used. */
