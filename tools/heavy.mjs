@@ -94,7 +94,8 @@ const t1 = Date.now(), free = () => { if (kind === 'perf') try { writeFileSync(L
 const few = kind === 'cpu' ? Object.fromEntries(['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'POLARS_MAX_THREADS'].map(k => [k, process.env[k] ?? '3'])) : {}
 const env = { ...process.env, ...few, HEAVY_KIND: kind }
 // On battery everything goes to the efficiency cores: about three times slower, for a fraction of the energy (25 December: 25 to 34 W with loose scripts on the fast cores, empty in 2.5 hours).
-const p = thrifty ? spawn('taskpolicy', ['-b', ...cmd], { stdio: 'inherit', env }) : kind === 'cpu' && asked !== 'bake' ? spawn('nice', ['-n', '8', ...cmd], { stdio: 'inherit', env }) : spawn(cmd[0], cmd.slice(1), { stdio: 'inherit', env })
+const quoteCmdArg = s => /^[a-zA-Z0-9_.:-]+$/.test(s) ? s : `"${s.replaceAll('"', '""')}"`
+const p = process.platform === 'win32' ? cmd[0] === 'npx' ? spawn(`npx.cmd ${cmd.slice(1).map(quoteCmdArg).join(' ')}`, [], { stdio: 'inherit', env, shell: true }) : spawn(cmd[0], cmd.slice(1), { stdio: 'inherit', env }) : thrifty ? spawn('taskpolicy', ['-b', ...cmd], { stdio: 'inherit', env }) : kind === 'cpu' && asked !== 'bake' ? spawn('nice', ['-n', '8', ...cmd], { stdio: 'inherit', env }) : spawn(cmd[0], cmd.slice(1), { stdio: 'inherit', env })
 // A cpu job stands still while a frame-time run measures: its own processes are stopped, then go on where they were. Five minutes at most.
 const note = `.run/paused-${process.pid}`, family = () => { const kids = {}; for (const l of sh('ps -Ao pid=,ppid=').split('\n')) { const [a, b] = l.trim().split(/\s+/).map(Number); if (a) (kids[b] ??= []).push(a) } const out = [], walk = x => { out.push(x); for (const k of kids[x] ?? []) walk(k) }; if (p.pid) walk(p.pid); return out }
 let still = [], since = 0
