@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter, map_coordinates, minimum_filter, label, find_objects, zoom
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ring_box import ROOT, LAT0, LON0, MX, MZ, Y0, TILE, AREAS, TI, I0, I1, J0, J1, X0, Z0, X1, Z1
+from ring_box import ROOT, LAT0, LON0, MX, MZ, Y0, TILE, AREAS, PLANNED, TI, I0, I1, J0, J1, X0, Z0, X1, Z1
 RAW, WORLD, OUT = f'{ROOT}/data/raw', f'{ROOT}/public/world', f'{ROOT}/src/ground/far'; os.makedirs(OUT, exist_ok=True)
 X = lambda lon: (np.asarray(lon) - LON0) * MX
 Z = lambda lat: -(np.asarray(lat) - LAT0) * MZ
@@ -39,8 +39,9 @@ def noise(n, cells, seed, octaves=4):
 def over():
     pal = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f"import('{Path(ROOT).as_uri()}/src/ground/looks.ts').then(m => console.log(JSON.stringify(Array.from({{length: 32}}, (_, i) => m.meanColour(i)))))"])); P = np.array(pal, np.float32); P = np.vstack([P, np.repeat(P[15:16], 224, 0)]); P[21] = P[1]; P[0] = P[15]
     for n in AREAS:
+        if n in PLANNED: continue   # an area with no bake yet has no tiles, and its picture waits for the bake
         t = [k for k, v in TI.items() if v == n]; have = [k for k in t if os.path.exists(own_file(f'surf/t_{k[0]}_{k[1]}.bin'))]
-        if len(have) < len(t) / 2: print('over', n, 'has', len(have), 'of', len(t), 'tiles: left as it is'); continue
+        if len(have) < len(t) / 2 or not t: print('over', n, 'has', len(have), 'of', len(t), 'tiles: left as it is'); continue
         i0, j0 = min(i for i, _ in t), min(j for _, j in t); W, H = (max(i for i, _ in t) + 1 - i0) * 128, (max(j for _, j in t) + 1 - j0) * 128; img = np.zeros((H, W, 3), np.float32) + P[15]
         for i, j in have: s = np.frombuffer(unpacked(own_file(f'surf/t_{i}_{j}.bin')), np.uint8).reshape(1024, 1024); a, b = (i - i0) * 128, (j - j0) * 128; img[b:b + 128, a:a + 128] = P[s].reshape(128, 8, 128, 8, 3).mean((1, 3))
         print('over', n, len(have), 'tiles,', picture(srgb(img), f'over-{n}', 78, 84))

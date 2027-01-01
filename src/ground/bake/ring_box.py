@@ -4,6 +4,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 with open(f'{ROOT}/src/core/areas.json') as f: W_ = json.load(f)
 LAT0, LON0, MX, MZ, Y0, TILE = W_['lat'], W_['lon'], 106212.0, 110668.0, 560.0, 256
 AREAS = {a['id']: a['box'] for a in W_['areas']}
+PLANNED = {a['id'] for a in W_['areas'] if a.get('planned')}
 REACH = 5960                                                  # metres of country past every border: the camera sees 7000 m, and the haze has nearly all of the last kilometre
 lo, hi = lambda v: math.floor(v / TILE) * TILE, lambda v: math.ceil(v / TILE) * TILE
 X0, Z0 = (lo(min(b[k] for b in AREAS.values()) - REACH) for k in (0, 1)); X1, Z1 = (hi(max(b[k] for b in AREAS.values()) + REACH) for k in (2, 3))
