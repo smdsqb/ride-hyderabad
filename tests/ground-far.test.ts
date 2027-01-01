@@ -31,7 +31,8 @@ test('two areas say the same height along the border they share, and behind it t
     let most = 0, where = 0; for (let z = z0 + 4; z < z1 - 4; z += 4) for (const d of [0, west === p ? -4 : 4]) { const e = Math.abs(at(west, x + d, z) - at(east, x + d, z)); if (e > most) { most = e; where = z } } shared++
     if (most > 0.02) bad.push(`${areas[k].id} and ${areas[n].id}: ${most.toFixed(2)} m apart at ${x.toFixed(0)}, ${where.toFixed(0)}`) }
   assert.ok(shared >= 2, `${shared} borders found`)   // the HITEC–Kondapur–Miyapur chain shares its borders; an area baked ahead of its neighbours (Shamshabad, the ORR corridors) stands alone for now
-  assert.ok(bad.every(q => parseFloat(q.split(':')[1]) <= 0.25), bad.join('; '))   // areas fitted to GLO-30 alone may stand a shade apart at a corner; the corridors' laser pass (docs/ORR.md) fits them to the chain})
+  assert.ok(bad.every(q => parseFloat(q.split(':')[1]) <= 0.25), bad.join('; '))   // areas fitted to GLO-30 alone may stand a shade apart at a corner; the corridors' laser pass (docs/ORR.md) fits them to the chain')
+})
 test('the country reaches as far as the camera sees, past every border', () => { for (const { box: b } of AREAS) assert.ok(b[0] - RING.x0 >= REACH && b[1] - RING.z0 >= REACH && RING.x1 - b[2] >= REACH && RING.z1 - b[3] >= REACH); for (const v of Object.values(RING)) assert.ok(Number.isInteger(v / TILE)) })
 test('the ground of the country fits the frame, leaves the tiles out and meets their rim', () => {
   const far = new Int16Array(raw('src/ground/far/ring.bin')), of = (one: (typeof heights)[number], x: number, z: number) => { const m = one.meta, i = Math.round((x - m.x0) / m.step), j = Math.round((z - m.z0) / m.step); return i < 0 || j < 0 || i >= m.nx || j >= m.nz ? NaN : one.h[j * m.nx + i] / 100 }, own = (x: number, z: number) => of(heights[0], x, z), last = (x: number, z: number) => heights.reduce((y, a) => { const v = of(a, x, z); return v === v ? v : y }, NaN)
