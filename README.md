@@ -44,8 +44,8 @@ The whole map (`public/world`) is in the repository, so you do not need Python o
 | Command | What it does |
 |---|---|
 | `npm run dev` | the game, from source. Reload the page to see a change |
-| `npm run types` | type check. On Windows, use `npx tsc --noEmit` if the script cannot find the Unix command `nice`. |
-| `npm test` | unit tests, about two minutes. In addition to the [two known failures](docs/OPEN-WORK.md), some tests on Windows build invalid paths with a repeated drive letter, such as `C:\C:\...`. |
+| `npm run types` | type check. |
+| `npm test` | unit tests, about two minutes. Two are known to fail: [open work](docs/OPEN-WORK.md) |
 | `npm run build` | finished build in `dist/` |
 | `npm run shot -- --ll 17.4305,78.3900,90 --out x.png` | picture at latitude, longitude, heading (dev server must run) |
 | `npm run perf -- --route bridge` | frame times along a route (dev server must run) |

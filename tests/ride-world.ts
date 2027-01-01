@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { gunzipSync } from 'node:zlib'
+import { fileURLToPath } from 'node:url'
 import { toLat, toLon } from '../src/core/geo.ts'
 import { Ground } from '../src/core/ground.ts'
 import { heights, JOINED, joined, type Get } from '../src/core/join.ts'
@@ -13,7 +14,7 @@ import { Bumps, type World } from '../src/bike/physics.ts'
 // The modules of the game import each other without file endings; Vite adds them, Node has to be told.
 registerHooks({ resolve(s, c, next) { if (/^\.\.?(\/|$)/.test(s) && !/\.(ts|js|mjs|json)$/.test(s)) for (const t of [s + '.ts', s.replace(/\/?$/, '/index.ts')]) try { return next(t, c) } catch { /* the other one */ } return next(s, c) } })
 /** HYD_WORLD=data/build/world rides a ground that is baked but not published; what it lacks (houses, props, plants) comes from public/world. */
-const PUB = new URL('../public/world/', import.meta.url).pathname, STAGE = process.env.HYD_WORLD ? new URL('../' + process.env.HYD_WORLD.replace(/\/$/, '') + '/', import.meta.url).pathname : ''
+const PUB = fileURLToPath(new URL('../public/world/', import.meta.url)), STAGE = process.env.HYD_WORLD ? fileURLToPath(new URL('../' + process.env.HYD_WORLD.replace(/\/$/, '') + '/', import.meta.url)) : ''
 export const file = (f: string) => STAGE && existsSync(STAGE + f) ? STAGE + f : PUB + f
 const W = PUB
 export const hasWorld = existsSync(W + 'roads.json') && existsSync(W + 'surf')

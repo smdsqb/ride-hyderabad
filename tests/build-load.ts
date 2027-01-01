@@ -1,10 +1,11 @@
 // Loads the real city into the building planner outside the browser. Shared by the build tests.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { RoadGraph } from '../src/core/roads.ts'
 import { City } from '../src/build/plan.ts'
 import { lettering } from '../src/build/names.ts'
 import type { Env } from '../src/build/detail.ts'
-const W = new URL('../public/world/', import.meta.url).pathname
+const W = fileURLToPath(new URL('../public/world/', import.meta.url))
 export const hasWorld = existsSync(W + 'buildings') && existsSync(W + 'roads.json')
 /** Terrain heights as the game reads them. */
 export function groundTable() { const m = JSON.parse(readFileSync(W + 'height.json', 'utf8')), b = readFileSync(W + (m.file ?? 'height.bin')); return { x0: m.x0 as number, z0: m.z0 as number, nx: m.nx as number, nz: m.nz as number, step: m.step as number, data: new Int16Array(b.buffer, b.byteOffset, b.length / 2) } }

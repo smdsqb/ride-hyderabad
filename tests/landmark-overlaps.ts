@@ -2,15 +2,16 @@
 //   node tools/heavy.mjs cpu -- node tests/landmark-overlaps.ts <id> ...      a few seconds a place; prints the place, the area and the two source lines. Not a gate: read what it prints.
 // usage: node audit.ts id...
 import { existsSync, readdirSync } from 'node:fs'
-const R = new URL('..', import.meta.url).pathname
-const { loadWorld, where } = await import(R + 'tests/ride-world.ts')
-const { Mesher } = await import(R + 'src/core/mesh.ts')
+import { fileURLToPath } from 'node:url'
+const U = new URL('..', import.meta.url).href, R = fileURLToPath(U)
+const { loadWorld, where } = await import(U + 'tests/ride-world.ts')
+const { Mesher } = await import(U + 'src/core/mesh.ts')
 
 const LOG: any[] = []; let depth = 0
 for (const k of Object.getOwnPropertyNames(Mesher.prototype)) { const d = Object.getOwnPropertyDescriptor(Mesher.prototype, k)!; if (k === 'constructor' || typeof d.value !== 'function' || k === 'out') continue; const f = d.value; (Mesher.prototype as any)[k] = function (...a: any[]) { if (depth) return f.apply(this, a); const n0 = this.b.map((b: any) => b.ni); depth++; try { return f.apply(this, a) } finally { depth--; let st = ''; for (let b = 0; b < this.b.length; b++) if (this.b[b].ni > (n0[b] ?? 0)) { st ||= (new Error().stack ?? '').split('\n').filter(l => /src\/(landmarks|build|core)/.test(l) && !/core\/mesh/.test(l)).slice(0, 3).map(l => l.replace(/.*src\/landmarks\//, '').replace(/\)$/, '')).join(' < '); LOG.push([this, b, n0[b] ?? 0, this.b[b].ni, k + ' ' + st]) } } } }
 const who = (m: any, b: number, t: number) => LOG.find(r => r[0] === m && r[1] === b && t >= r[2] && t < r[3])?.[4] ?? '?'
 
-const { Solids } = await import(R + 'src/core/solids.ts')
+const { Solids } = await import(U + 'src/core/solids.ts')
 const dir = R + 'src/landmarks/'
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(dir).filter(id => !id.startsWith('zz') && existsSync(`${dir}${id}/index.ts`))
 const rng = (s: number) => { let a = s || 1; const n = () => (a = Math.imul(a, 48271) >>> 0) / 4294967296; return { next: n, range: (x: number, y: number) => x + (y - x) * n(), int: (k: number) => Math.floor(n() * k), pick: (l: any[]) => l[Math.floor(n() * l.length)], chance: (p: number) => n() < p, weighted: () => 0 } }
@@ -24,7 +25,7 @@ const clipArea = (A: P[], B: P[]) => { // convex polygons, both ccw
     for (let k = 0; k < out.length; k++) { const p = out[k], q = out[(k + 1) % out.length], sp = s(p), sq = s(q); if (sp >= 0) nx.push(p); if (sp > 0 && sq < 0 || sp < 0 && sq > 0) { const t = sp / (sp - sq); nx.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]) } } out = nx; if (out.length < 3) return { a: 0, c: [0, 0] as P } }
   let a = 0, cx = 0, cy = 0; for (let i = 0; i < out.length; i++) { const p = out[i], q = out[(i + 1) % out.length]; a += p[0] * q[1] - q[0] * p[1]; cx += p[0]; cy += p[1] } return { a: Math.abs(a) / 2, c: [cx / out.length, cy / out.length] as P } }
 for (const id of ids) {
-  const l = (await import(`${dir}${id}/index.ts`)).default, y0 = ground.base(l.at[0], l.at[1])
+  const l = (await import(`${U}src/landmarks/${id}/index.ts`)).default, y0 = ground.base(l.at[0], l.at[1])
   const stages: [string, any[]][] = [['far', [l.far.bind(l)]], ['near', [l.near?.bind(l), ...(l.parts ?? [])].filter(Boolean)], ['close', [l.close?.bind(l), ...(l.closeParts ?? [])].filter(Boolean)]]
   const T: any[] = [] // stage, bucket, tri verts world, look key, normal
   let info = `== ${id} at ${l.at} r ${l.r} reach ${l.reach ?? 450} close ${l.closeReach ?? 120}\n`

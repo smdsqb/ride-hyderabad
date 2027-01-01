@@ -15,7 +15,7 @@ for (;;) {
   try { mkdirSync(LOCK); writeFileSync(LOCK + '/pid', String(process.pid)) } catch { let pid = 0; try { pid = +readFileSync(LOCK + '/pid', 'utf8') } catch {} if (pid && !alive(pid)) rmSync(LOCK, { recursive: true, force: true }); await new Promise(f => setTimeout(f, 700)); continue }
   try {
     if (read()?.state === state()) continue // somebody finished while we took the lock
-    const t = Date.now(), q = spawnSync('nice', ['-n', '5', 'node_modules/.bin/tsc', '--noEmit', '-p', '.', '--incremental', '--tsBuildInfoFile', '.run/types.tsbuildinfo', '--pretty', 'false'], { encoding: 'utf8', maxBuffer: 1 << 26 })
+    const t = Date.now(), [cmd, ...args] = [...(process.platform === 'win32' ? [] : ['nice', '-n', '5']), process.execPath, 'node_modules/typescript/bin/tsc', '--noEmit', '-p', '.', '--incremental', '--tsBuildInfoFile', '.run/types.tsbuildinfo', '--pretty', 'false'], q = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 26 })
     if (q.error || q.status === null || (q.status && !/error TS/.test(q.stdout))) { console.error('the type check itself failed:', q.error ?? q.signal ?? q.stderr + q.stdout); process.exitCode = 2; break }
     const errors = []; for (const l of q.stdout.split('\n')) if (/^\S.*error TS/.test(l)) errors.push(l); else if (l.trim() && errors.length) errors[errors.length - 1] += '\n' + l
     r = { state: s, ms: Date.now() - t, at: new Date().toTimeString().slice(0, 8), errors }; writeFileSync(OUT, JSON.stringify(r)); break // files saved meanwhile change the state: the next caller checks again
