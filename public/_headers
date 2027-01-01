@@ -1,4 +1,8 @@
 # How long browsers may keep a file without asking again (Cloudflare Pages reads this from the finished build). Everything not named here is asked for anew at every visit, above all index.html.
+# The page is alone in its process: it may share memory with its helpers instead of copying, and ask how much it uses (src/core/tidy.ts). It loads nothing from other hosts, which these two lines would forbid.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
 # Names with a hash of their content, made by Vite: only files directly in assets/.
 /assets/:file
   Cache-Control: public, max-age=31536000, immutable

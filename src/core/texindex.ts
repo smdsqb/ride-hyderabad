@@ -11,6 +11,7 @@
 //
 // Download, full set: solid 8.9 MB, leaf 2.0 MB, decal 1.4 MB. Phone set: solid 2.3 MB, leaf 0.7 MB, decal 0.4 MB.
 // GPU memory, full set: solid 61.2 MB, leaf 19.2 MB, decal 15.4 MB (uncompressed it would be 383.1 MB). Phone set: 23.9 MB.
+import { free } from './free.ts'
 import type { CompressedArrayTexture, WebGPURenderer } from 'three/webgpu'
 
 export interface Solid { id: number; name: string; /** metres per tile */ m: number; /** linear rgb factor for the natural colour */ mul: number[]; /** linear mean of the finished colour */ mean: number[]; rough: number; metal: number; /** height span of alpha in metres, 0 = alpha unused */ depth: number; /** cover: 1 = paint, 0 = worn away */ alpha: 'height' | 'cover' | 'none'; /** meant to be painted: mul is a plain 2 */ tint: boolean }
@@ -140,7 +141,7 @@ export class TexArrays {
       const t = new CompressedArrayTexture(mips, src.image.width, src.image.height, set.count, src.format, src.type); t.colorSpace = src.colorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = anisotropy; t.generateMipmaps = false; t.needsUpdate = true; return t
     }
     const put = (dst: any, src: any, layers: number[]) => { if (dst.format !== src.format) throw new Error('texture parts came out in different formats'); src.mipmaps.forEach((m: any, k: number) => { const s = m.data.byteLength / src.image.depth; layers.forEach((l, i) => dst.mipmaps[k].data.set(m.data.subarray(i * s, i * s + s), l * s)) }) }
-    const part = async (p: TexPart) => { const [a, b] = await Promise.all(p.files[q].map(f => L.loadAsync(url(f[0])))) as any[]; if (!T.a) { T.a = make(a); T.b = make(b); put(T.a, a, p.layers); put(T.b, b, p.layers) } else { put(T.a, a, p.layers); put(T.b, b, p.layers); T.queue.push(...p.layers) } T.left--; a.dispose(); b.dispose() }
+    const part = async (p: TexPart) => { const [a, b] = await Promise.all(p.files[q].map(f => L.loadAsync(url(f[0])))) as any[]; if (!T.a) { T.a = make(a); T.b = make(b); put(T.a, a, p.layers); put(T.b, b, p.layers) } else { put(T.a, a, p.layers); put(T.b, b, p.layers); T.queue.push(...p.layers) } T.left--; for (const t of [a, b]) { t.dispose(); for (const m of t.mipmaps) free(m.data) } }
     await part(set.parts[0]); T.ready = Promise.all(set.parts.slice(1).map(part)).then(() => { L.dispose() }); T.ready.catch(() => {}); return T
   }
   /** Returns true once everything is on the GPU; the copies in main memory are then let go. */
@@ -149,7 +150,7 @@ export class TexArrays {
     if (this.queue.length) { let room = maxBytes; const one = size(this.a) + size(this.b); do { const l = this.queue.shift()!; this.a.addLayerUpdate(l); this.b.addLayerUpdate(l); room -= one } while (this.queue.length && room >= one); this.a.needsUpdate = this.b.needsUpdate = true; this.done = 0; return false }
     if (this.left) return false
     if (this.done < 3) { this.done++; return false } // give the renderer time to have used the last ones
-    if (this.done === 3) { this.done++; for (const t of [this.a, this.b] as any[]) for (const m of t.mipmaps) m.data = new Uint8Array(0) }
+    if (this.done === 3) { this.done++; for (const t of [this.a, this.b] as any[]) for (const m of t.mipmaps) { const d = m.data; m.data = new Uint8Array(0); free(d) } }
     return true
   }
 }

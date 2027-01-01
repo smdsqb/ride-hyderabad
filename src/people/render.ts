@@ -25,7 +25,7 @@ export class CrowdDraw {
     const sh = o.share; this.exact = !!o.exact; if (sh) { this.tAnim = sh.tAnim; this.tDoll = sh.tDoll; this.tVert = sh.tVert; this.tIdx = sh.tIdx; this.tColor = sh.tColor } else {
     const poses = fold(pack.anim, pack.rows); this.tAnim = data(poses.data, poses.w, poses.h, RGBAFormat, HalfFloatType, LinearFilter); this.tDoll = data(this.dolls, 64, 8, RGBAFormat, FloatType)
     const nw = pack.verts.length / 6, vh = Math.ceil(nw * 3 / 1536), va = new Uint32Array(1536 * vh * 2); va.set(pack.verts); this.tVert = data(va, 1536, vh, RGIntegerFormat, UnsignedIntType)
-    const ih = Math.ceil(pack.index.length / 2048), ia = new Uint32Array(2048 * ih); ia.set(pack.index); this.tIdx = data(ia, 2048, ih, RedIntegerFormat, UnsignedIntType) // three's WebGPU side knows no 16 bit one
+    const ih = Math.ceil(pack.index.length / 2048), ia = new Uint32Array(2048 * ih); ia.set(pack.index); this.tIdx = data(ia, 2048, ih, RedIntegerFormat, UnsignedIntType); for (const t of [this.tAnim, this.tVert, this.tIdx]) t.userData.once = true // three's WebGPU side knows no 16 bit one
     if (pack.color) { const t = this.tColor = new Texture(pack.color); t.flipY = false; t.colorSpace = SRGBColorSpace; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4; t.needsUpdate = true } else { const t = data(new Uint8Array([255, 255, 255, 255]), 1, 1, RGBAFormat, UnsignedByteType); this.tColor = t }
     }
     const nv = pack.verts.length / 6

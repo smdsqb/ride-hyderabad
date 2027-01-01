@@ -2,6 +2,8 @@
 // (height.bin 2.1 MB -> 0.7). tools/pack-dist.mjs writes them (tools/pack-codec.mjs) and unpacks every one for proof; in development the plain files are read. Whoever fetches a file under public/ by itself
 // puts the answer through `open` or `openJson`, which know a packed file by its first bytes and hand on everything else as it is. No three.js, no DOM: workers and tests/pack.test.ts use it too.
 
+import { free } from './free.ts'
+
 /** 'HPK1': a table of bytes. 'HPJ1': what JSON.parse would have given. */
 export const BYTES = 0x314b5048, JSON1 = 0x314a5048
 /** How a column was written. 0 as it is, 1 difference to the one before, 2 difference to left + above - above left (a grid, `x` wide), 3 difference to the one `x` before, 4 distance below the highest number so far (corners of triangles) */
@@ -9,10 +11,11 @@ export type Way = 0 | 1 | 2 | 3 | 4
 const isGzip = (b: ArrayBuffer) => { const h = new Uint8Array(b, 0, Math.min(2, b.byteLength)); return h[0] === 0x1f && h[1] === 0x8b }
 const magic = (b: ArrayBuffer) => b.byteLength < 8 ? 0 : new DataView(b).getUint32(0, true)
 export const gunzip = (b: ArrayBuffer): Promise<ArrayBuffer> => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-/** The bytes of a file, whatever it is packed in. */
-export async function open(b: ArrayBuffer): Promise<ArrayBuffer> { if (isGzip(b)) b = await gunzip(b); return magic(b) === BYTES ? unpackBytes(b) : b }
-/** What is in a JSON file, packed or not. */
-export async function openJson<T = any>(b: ArrayBuffer): Promise<T> { if (isGzip(b)) b = await gunzip(b); return magic(b) === JSON1 ? unpackJson(b) : JSON.parse(new TextDecoder().decode(b)) }
+const done = <T>(v: T, b: ArrayBuffer): T => { free(b); return v }, plain = async (b: ArrayBuffer) => isGzip(b) ? done(await gunzip(b), b) : b
+/** The bytes of a file, whatever it is packed in. The packed ones are used up: do not read `b` afterwards. */
+export async function open(b: ArrayBuffer): Promise<ArrayBuffer> { b = await plain(b); return magic(b) === BYTES ? done(unpackBytes(b), b) : b }
+/** What is in a JSON file, packed or not. Uses up `b`. */
+export async function openJson<T = any>(b: ArrayBuffer): Promise<T> { b = await plain(b); return done(magic(b) === JSON1 ? unpackJson(b) : JSON.parse(new TextDecoder().decode(b)), b) }
 
 /** One column: `n` numbers of `w` bytes, lowest bytes of all first, then the next higher ones; differences are folded so that small negative ones stay small. */
 export function column(b: Uint8Array, at: number, n: number, w: number, way: Way, x: number): Uint8Array | Uint16Array | Int32Array {

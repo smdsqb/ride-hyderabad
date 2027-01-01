@@ -19,7 +19,7 @@ const W = PUB
 export const hasWorld = existsSync(W + 'roads.json') && existsSync(W + 'surf')
 const raw = (f: string) => { const b = readFileSync(file(f)); return b[0] === 0x1f && b[1] === 0x8b ? gunzipSync(b) : b }, json = (f: string) => JSON.parse(raw(f).toString()), bin = (f: string) => { const u = raw(f); return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer }
 /** The tables of all areas as the game joins them (src/core/join.ts), by their path under public/world. */
-const get: Get = async (p, kind) => { const f = p.startsWith('world/') ? p.slice(6) : '../' + p; return (kind === 'json' ? json(f) : bin(f)) as any }
+export const get: Get = async (p, kind) => { const f = p.startsWith('world/') ? p.slice(6) : '../' + p; return (kind === 'json' ? json(f) : bin(f)) as any }
 export const whole = (f: string): Promise<any> => { const p = f.startsWith('../') ? f.slice(3) : 'world/' + f; return JOINED.has(p) ? joined(p, get) : Promise.resolve(json(f)) }
 
 export const TAG0 = 100, tags: string[] = []

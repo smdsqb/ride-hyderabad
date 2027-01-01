@@ -47,10 +47,12 @@ const liveGlobs = (): Plugin => {
  */
 const folders = () => { const out: string[] = [], walk = (d: string): string[] => statSync(d).isDirectory() ? readdirSync(d).sort().flatMap(f => walk(join(d, f))) : [d]; for (const top of ['world', 'assets']) for (const k of readdirSync(join('public', top)).sort()) { const h = createHash('sha1').update('1'); for (const f of walk(join('public', top, k))) h.update(f).update(readFileSync(f)); out.push(`${top}/${k}=${h.digest('hex').slice(0, 8)}`) } return out.join() }
 // Many agents edit at once, so no hot reload: every page load sees the files as they are at that moment.
+/** As in public/_headers: the page is alone in its process, may share memory with its helpers and ask how much it uses (src/core/tidy.ts). It loads nothing from other hosts. */
+const ISOLATED = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' }
 export default defineConfig(({ command }) => ({
   define: command === 'build' ? { __DATED__: JSON.stringify(folders()) } : {},
   plugins: [livePublic(), liveGlobs()],
-  server: { hmr: false, watch: { ignored: ['**/data/**', '**/.run/**', '**/public/**', '**/docs/**', '**/shots/**', '**/pipeline/**', '**/credits/**'] } },
+  server: { hmr: false, headers: ISOLATED, watch: { ignored: ['**/data/**', '**/.run/**', '**/public/**', '**/docs/**', '**/shots/**', '**/pipeline/**', '**/credits/**'] } },
   build: { target: 'es2023', assetsInlineLimit: 0, chunkSizeWarningLimit: 1500, sourcemap: false },
   worker: { format: 'es' },
   optimizeDeps: { include: ['three/webgpu', 'three/tsl', 'meshoptimizer'] },

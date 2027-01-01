@@ -1,11 +1,12 @@
 // Lettering for shop boards, name plates and notices: one texture, two channels (r = main text, g = second layer: rules, borders,
 // sub-text). Colours come from the vertices, so one drawn name serves many boards. The browser shapes the Telugu.
+import { free } from '../core/free.ts'
 import { cellHash } from './plan.ts'
 import type { Trade } from './styles.ts'
 export const AW = 4096, FIXED = 2048, BIG_COLS = 10, BIG_ROWS = 18, BIG = BIG_COLS * BIG_ROWS, SW = 16, SMALL_ROWS = 5, BW = 384, BH = 96
 /** Real names lie below the fixed part, plain, one in the red channel and one in the green of each cell: fronts and buildings in cells of
- *  320 x 80, lines of tenant boards in cells of 256 x 64. The texture grows by the row, up to MAX_H. */
-export const MAX_H = 5120, atlas = { h: FIXED, big: 0 }
+ *  320 x 80, lines of tenant boards in cells of 256 x 64. The texture grows by the row, up to MAX_H, the most that every chip with WebGPU takes. */
+export const MAX_H = 8192, atlas = { h: FIXED, big: 0 }
 export interface RealCell { x: number; y: number; w: number; h: number; ch: 1 | 2 }
 export const realCell = (i: number): RealCell | null => {
   const rows = Math.ceil(atlas.big / 24), s = i >= atlas.big, k = s ? i - atlas.big : i, c = k >> 1, n = s ? 16 : 12, w = s ? 256 : 320, h = s ? 64 : 80, y = FIXED + (s ? rows * 80 : 0) + Math.floor(c / n) * h
@@ -64,5 +65,6 @@ export function drawAtlas(names: readonly Name[], small: readonly Name[], real: 
     x.font = `700 100px ${font}`; const wd = (t: string) => x.measureText(t).width / 100, l = n.strip ? { px: Math.min(n.strip * 0.78, W / wd(n.en)), lines: [n.en] } : layout(n.en, W, H - top, wd); x.font = `700 ${l.px}px ${font}`
     l.lines.forEach((t, k) => x.fillText(t, X + q.w / 2, Y + q.h / 2 + top / 2 + (k - (l.lines.length - 1) / 2) * l.px * 1.12)); if (te) fit(te, TE, q.h * 0.32, W, X + q.w / 2, Y + q.h * 0.26, col); x.restore()
   })
-  const d = x.getImageData(0, 0, w, h).data, o = new Uint8Array(w * h * 2); for (let i = 0, j = 0; i < d.length; i += 4, j += 2) { o[j] = d[i]; o[j + 1] = d[i + 1] } return { data: o, w, h, telugu }
+  // Strip by strip: the whole sheet at once would be 80 MB more in the busiest moment of the start.
+  const o = new Uint8Array(w * h * 2), H = 256; for (let y = 0, j = 0; y < h; y += H) { const d = x.getImageData(0, y, w, Math.min(H, h - y)).data; for (let i = 0; i < d.length; i += 4, j += 2) { o[j] = d[i]; o[j + 1] = d[i + 1] } free(d) } c.width = c.height = 1; return { data: o, w, h, telugu }
 }

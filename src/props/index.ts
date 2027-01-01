@@ -26,7 +26,7 @@ const sys: System & { debug: () => { F: Field; town: Town | null; lampMap: typeo
   name: 'props', first: true, debug: () => ({ F, town, lampMap, dusk }),
   async init(ctx) {
     made = await make(ctx)
-    const at = made.atlas instanceof ImageBitmap ? new Texture(made.atlas as any) : new CanvasTexture(made.atlas); at.flipY = false; at.colorSpace = SRGBColorSpace; at.generateMipmaps = true; at.minFilter = LinearMipmapLinearFilter; at.magFilter = LinearFilter; at.anisotropy = 8; at.needsUpdate = true; at.name = 'props atlas'; at.userData.once = true; early(ctx, at)
+    const at = made.atlas instanceof ImageBitmap ? new Texture(made.atlas as any) : new CanvasTexture(made.atlas); at.flipY = false; at.colorSpace = SRGBColorSpace; at.generateMipmaps = true; at.minFilter = LinearMipmapLinearFilter; at.magFilter = LinearFilter; at.anisotropy = 8; at.needsUpdate = true; at.name = 'props atlas'; at.userData.once = true; at.userData.squeeze = 'colour'; early(ctx, at)
     const g = makeMaterials(ctx, made.lib, at, rectTable(), made.grain); F = new Field(made.lib); F.setScale([0.6, 0.85, 1, 1.2][ctx.quality.level])
     const few = ctx.params.get('few') !== '0'; main = new Shared(4, 6000, few); shade = new Shared(2, 3000, few); big = new Batch(g.solid, BIG, main, 'props'); small = new Batch(g.solid, SMALL, main, 'props small'); cutB = new Batch(g.cut, BIG, main, 'props cut'); cutS = new Batch(g.cut, SMALL, main, 'props cut small'); shB = new Batch(g.solid, BIG, shade, 'props shadow'); shS = new Batch(g.solid, SMALL, shade, 'props shadow small')
     for (const b of [big, small, cutB, cutS]) ctx.scene.add(b.mesh); for (const b of [shB, shS]) { b.mesh.layers.set(LAYER.SHADOW_NEAR); b.mesh.castShadow = true; ctx.scene.add(b.mesh) }

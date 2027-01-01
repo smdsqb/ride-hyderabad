@@ -1,6 +1,7 @@
 // Turns a footprint record into a building plan: storeys fitted to the height, bays fitted to every wall, and what each wall
 // looks at (street, open side, narrow gap, party wall). Pure and deterministic: every level of detail reads the same plan,
 // and the facade shader repeats `cellHash`, `colType` and `opening` with the same numbers, so levels agree window by window.
+import { Cells } from '../core/cells.ts'
 import { BOUNDS } from '../core/geo.ts'
 import { RoadGraph } from '../core/roads.ts'
 import { lookOf } from './looks.ts'
@@ -65,20 +66,33 @@ const area2 = (p: P2[]) => { let a = 0; for (let i = 0, j = p.length - 1; i < p.
 
 /** All footprints with a grid for "what stands here", plus the road graph. One copy lives in each worker. */
 export class City {
-  recs: BuildingRec[] = []; polys: P2[][] = []; private grid = new Map<number, number[]>(); roads: RoadGraph | null = null; /** terrain height; without it no plinths */ ground: ((x: number, z: number) => number) | null = null; private plans = new Map<number, Plan>()
-  /** edge index of each cleaned polygon corner in the original outline, for shop spans */ private from: number[][] = []
-  /** the cells that hold buildings, by their short number: 0 to CELLS - 1 in the order of the list */ readonly raw: number[] = []; private short = new Map<number, number>()
+  recs: BuildingRec[] = []; private grid = new Cells(); roads: RoadGraph | null = null; /** terrain height; without it no plinths */ ground: ((x: number, z: number) => number) | null = null; private plans = new Map<number, Plan>()
+  /** Cleaned outlines one after the other, x and z; for each corner the edge of the original outline it begins, for shop spans; where each building begins. */ private xz = new Float64Array(8192); private edge = new Uint16Array(4096); private first: number[] = [0]
+  /** the cells that hold buildings, by their short number: 0 to CELLS - 1 in the order of the list */ readonly raw: number[]; private short: Map<number, number>
+  /** `numbers`: those of the whole city, for a piece of it (squares.ts). */
+  constructor(numbers: { raw: number[]; short: Map<number, number> } = { raw: [], short: new Map() }) { this.raw = numbers.raw; this.short = numbers.short }
+  /** Corners of the box round a building: x, z, x, z. */
+  box(n: number): [number, number, number, number] { const b: [number, number, number, number] = [1e9, 1e9, -1e9, -1e9]; for (let i = this.first[n]; i < this.first[n + 1]; i++) { const x = this.xz[i * 2], z = this.xz[i * 2 + 1]; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], z); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], z) } return b }
+  /** Adds every building that `at` could find within r of a box. */
+  round(b: readonly number[], r: number, out: Set<number>) { for (let i = Math.floor((b[0] - r) / 16); i <= Math.floor((b[2] + r) / 16); i++) for (let j = Math.floor((b[1] - r) / 16); j <= Math.floor((b[3] + r) / 16); j++) for (let k = this.grid.at(i << 16 | j & 0xffff), e = this.grid.last; k < e; k++) out.add(this.grid.items[k]) }
   /** Short number of the cell round a point; a new one for a cell nobody has asked for yet. */
   cell(x: number, z: number) { const c = cellOf(x, z); let n = this.short.get(c); if (n === undefined) { n = Math.min(CELLS - 1, this.raw.length); this.short.set(c, n); this.raw.push(c) } return n }
   add(list: BuildingRec[]) {
     for (const r of list) {
-      const n = this.recs.length, { p, from } = clean(r.p); if (p.length < 3) continue; this.recs.push(r); this.polys.push(p); this.from.push(from)
+      const n = this.recs.length, { p, from } = clean(r.p); if (p.length < 3) continue; this.recs.push(r); const o = this.first[n], e = o + p.length; this.first.push(e)
+      if (e > this.edge.length) { const a = new Float64Array(this.edge.length * 4), b = new Uint16Array(this.edge.length * 2); a.set(this.xz); b.set(this.edge); this.xz = a; this.edge = b } p.forEach((q, i) => { this.xz[(o + i) * 2] = q[0]; this.xz[(o + i) * 2 + 1] = q[1]; this.edge[o + i] = from[i] })
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]) }
-      for (let a = Math.floor(x0 / 16); a <= Math.floor(x1 / 16); a++) for (let b = Math.floor(z0 / 16); b <= Math.floor(z1 / 16); b++) { const k = (a + 512) * 1024 + b + 512, l = this.grid.get(k); if (l) l.push(n); else this.grid.set(k, [n]) }
+      for (let a = Math.floor(x0 / 16); a <= Math.floor(x1 / 16); a++) for (let b = Math.floor(z0 / 16); b <= Math.floor(z1 / 16); b++) this.grid.put(a << 16 | b & 0xffff, n)
     }
+    this.first = this.first.slice(); this.recs = this.recs.slice() // a list that grew one by one has half as much again in reserve
   }
   /** Index of the building at a point, or -1. */
-  at(x: number, z: number, not = -1) { const l = this.grid.get((Math.floor(x / 16) + 512) * 1024 + Math.floor(z / 16) + 512); if (l) for (const i of l) if (i !== not && inside(this.polys[i], x, z)) return i; return -1 }
+  at(x: number, z: number, not = -1) { const g = this.grid; for (let k = g.at(Math.floor(x / 16) << 16 | Math.floor(z / 16) & 0xffff), e = g.last; k < e; k++) { const i = g.items[k]; if (i !== not && this.inside(i, x, z)) return i } return -1 }
+  private inside(n: number, x: number, z: number) { const P = this.xz, o = this.first[n], m = this.first[n + 1]; let c = false; for (let i = o, j = m - 1; i < m; j = i++) { const zi = P[i * 2 + 1], zj = P[j * 2 + 1]; if (zi > z !== zj > z && x < (P[j * 2] - P[i * 2]) * (z - zi) / (zj - zi) + P[i * 2]) c = !c } return c }
+  /** The cleaned outline of a building. */
+  poly(n: number): P2[] { const p: P2[] = []; for (let i = this.first[n]; i < this.first[n + 1]; i++) p.push([this.xz[i * 2], this.xz[i * 2 + 1]]); return p }
+  /** Plans are quick to make again (0.07 ms) and take 2 kB each: keep those of the last few hundred buildings, not of the whole city. */
+  forget(max = 0) { if (this.plans.size > max) this.plans.clear() }
   private gap(x: number, z: number, nx: number, nz: number, me: number) { for (const d of [0.25, 0.7, 1.3, 2, 3, 4.5, 6.5, 9]) if (this.at(x + nx * d, z + nz * d, me) >= 0) return d; return 99 }
   /** Metres from the ground floor down to the lowest ground along a wall. */
   private drop(yb: number, a: P2, b: P2, nx: number, nz: number) { let d = 0; if (this.ground) for (const t of [0.05, 0.35, 0.65, 0.95]) d = Math.max(d, yb - this.ground(a[0] + (b[0] - a[0]) * t + nx * 0.4, a[1] + (b[1] - a[1]) * t + nz * 0.4)); return Math.min(25, d) }
@@ -86,7 +100,7 @@ export class City {
   private stepRoom(rec: BuildingRec) { let room = 9; for (const s of rec.shop ?? []) { const a = rec.p[s.side], b = rec.p[(s.side + 1) % rec.p.length]; if (!a || !b || !this.roads) continue; const t = (s.from + s.to) / 2, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, r = this.roads.nearest(x, z, 12, undefined, e => e.cls !== 'foot' && !e.bridge && !e.tunnel); if (r) room = Math.min(room, Math.hypot(r.x - x, r.z - z) - this.roads.edges[r.edge].w / 2) } return Math.max(0.16, Math.min(0.48, Math.floor((room - 0.4) / 0.25) * 0.16)) }
   plan(n: number): Plan {
     const old = this.plans.get(n); if (old) return old
-    const rec = this.recs[n], own = lookOf(rec), st = own?.st ?? styleOf(rec.style), poly = this.polys[n], seed = rec.seed & 0xffff, H0 = rec.h, dy = rec.dy ?? 0
+    const rec = this.recs[n], own = lookOf(rec), st = own?.st ?? styleOf(rec.style), poly = this.poly(n), seed = rec.seed & 0xffff, H0 = rec.h, dy = rec.dy ?? 0
     const h1 = cellHash(seed, 7, 1), room = plantRoom(rec), up = Math.min(dy, Math.max(0, H0 - 2.6)), [l0, l1] = room ? [0.12, 0.2] : LIFT[st.id] ?? [0.3, 0.6], yb = rec.y + up + Math.min(rec.shop?.length ? this.stepRoom(rec) : 9, l0 + (l1 - l0) * (h1 >>> 9 & 255) / 255, Math.max(0, H0 - up - 2.6)), H = H0 - (yb - rec.y), par = Math.min(room ? 0.25 : st.parapet, H * 0.3)
     let lv = Math.max(1, Math.min(250, Math.round(rec.lv || 1))), body = Math.max(2.2, H - par)
     if (lv > 1) { const s = body / (st.groundH + (lv - 1) * st.floorH); if (s < 0.8 || s > 1.3) lv = Math.max(1, 1 + Math.round((body - st.groundH) / st.floorH)) }
@@ -97,7 +111,7 @@ export class City {
       const a = poly[i], b = poly[(i + 1) % m], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, nx = -dz, nz = dx, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2
       let gap = this.gap(x, z, nx, nz, n); if (L > 14) gap = Math.min(gap, this.gap(a[0] + dx * L * 0.2, a[1] + dz * L * 0.2, nx, nz, n), this.gap(a[0] + dx * L * 0.8, a[1] + dz * L * 0.8, nx, nz, n))
       let road = 99; if (gap > 2.5 && this.roads && L > 2) { const r = this.roads.nearest(x + nx * 2, z + nz * 2, 34, undefined, e => e.cls !== 'foot' && !e.bridge && !e.tunnel); if (r) { const ex = r.x - x, ez = r.z - z, d = Math.hypot(ex, ez) || 1; if ((ex * nx + ez * nz) / d > 0.6) { road = Math.max(0, d - this.roads.edges[r.edge].w / 2); names[i] = this.roads.edges[r.edge].name || `lane ${r.edge}` } } }
-      const o = this.from[n][i], shops = (rec.shop ?? []).filter(s => s.side === o); if (shops.length) { gap = Math.max(gap, 3.1); if (road > 15) road = 15 }
+      const o = this.edge[this.first[n] + i], shops = (rec.shop ?? []).filter(s => s.side === o); if (shops.length) { gap = Math.max(gap, 3.1); if (road > 15) road = 15 }
       const kind = L < 1.6 || room ? BLIND : gap < 0.9 ? BLIND : gap < 3 ? NARROW : road < 16 ? FRONT : OPEN
       const score = room && gap > 1.5 ? (road < 99 ? road : 60) - Math.min(L, 40) * 0.25 : kind >= NARROW ? 1e6 - L : (shops.length ? -100 : 0) + (road < 99 ? road : 60) - Math.min(L, 40) * 0.25; if (score < best) { best = score; front = i } if (L > Math.hypot(poly[(long + 1) % m][0] - poly[long][0], poly[(long + 1) % m][1] - poly[long][1])) long = i
       const nb = Math.max(1, Math.min(250, Math.round(L / st.bay))); walls.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], L, dx, dz, nx, nz, kind, pat: PAT[st.pattern], nb, bw: Math.min(7.9, L / nb), seed: cellHash(seed, i, 77) & 0xffff, gap, road, shops, tenants: tenants(rec).filter(b => b.side === o), ground: 'same', drop: this.drop(yb, a, b, nx, nz) })
@@ -118,7 +132,6 @@ export class City {
     if (room) pl.scheme = 7 // one plain colour, no bands or bays
     this.plans.set(n, pl); return pl
   }
-  forget() { this.plans.clear() }
 }
 /** Drops double and in-line corners; keeps for each edge the number of the original edge it came from. Always counter-clockwise from above. */
 export function clean(src: P2[]): { p: P2[]; from: number[] } {

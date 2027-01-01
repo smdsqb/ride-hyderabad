@@ -10,7 +10,7 @@ export interface Shape {
   id: string; lods: Lod[]; /** the middle level with its triangles in order of weight, and how many packets of them are needed at which size (thin.ts) */ thin?: { lod: Lod; need: number[] }; /** a finer one for the last few metres, if the file has it */ close?: Lod; /** shape of the person at its wheel; then the windows of `close` can be seen through */ driver?: number; /** file with the finest level and the driver, fetched during the ride (near.ts) */ nearFile?: string; paints: string[]; wheels: { x: number; y: number; z: number; r: number; steer: boolean }[]; /** leaves of the front door: hinge and angle when open, about +y */ doors?: { at: number; x: number; y: number; z: number; open: number }[]; seats: { x: number; y: number; z: number; driver: boolean }[]; /** a delivery box fits here: its shape, and where the middle of its bottom is */ box?: { shape: number; x: number; y: number; z: number }
   head: Lamp[]; tail: Lamp[]; ind: Lamp[]; plates: { front: Lamp | null; rear: Lamp | null; yellow: boolean }; L: number; W: number; H: number; two: boolean
 }
-export interface Library { /** vertices and triangle corners to keep free for finest levels that come later */ roomV: number; roomI: number; shapes: Shape[]; byId: Map<string, number>; verts: Uint32Array; index: Uint16Array; /** same triangles for direct drawing: indices into the whole vertex buffer */ direct: Uint32Array; nv: number; missing: string[]; /** wheel centres and radius: WHEELS texels a shape, radius negative if it steers; for a door leaf its hinge and angle */ wheel: Float32Array }
+export interface Library { /** vertices and triangle corners to keep free for finest levels that come later */ roomV: number; roomI: number; shapes: Shape[]; byId: Map<string, number>; verts: Uint32Array; index: Uint16Array; nv: number; missing: string[]; /** wheel centres and radius: WHEELS texels a shape, radius negative if it steers; for a door leaf its hinge and angle */ wheel: Float32Array }
 /** Places for wheels, then the two leaves of a bus's front door (parts 9 and 10). */
 export const WHEELS = 10, DOOR = 8
 const lamp = (l: any): Lamp => ({ x: l.x, y: l.y, z: l.z, w: Math.max(0.05, Math.min(0.5, l.w || 0.12)), h: Math.max(0.04, Math.min(0.3, l.h || 0.1)) })
@@ -35,7 +35,7 @@ function stand(L: number, W: number, H: number): Geo[] {
 }
 export async function loadLibrary(get: { json(p: string): Promise<any>; bin(p: string): Promise<ArrayBuffer> }, decoder: any, extra: { id: string; lods: Geo[]; shape?: Partial<Shape> }[] = [], thin: Record<string, Thin> | null = null): Promise<Library> {
   await decoder.ready; const missing: string[] = []; let info: any[] = [], parts: any[] = []; try { const j = await get.json('assets/vehicles/vehicles.json'); info = j.vehicles; parts = j.parts ?? [] } catch { missing.push('vehicles.json') }
-  const lib: Library = { roomV: 0, roomI: 0, shapes: [], byId: new Map(), verts: new Uint32Array(0), index: new Uint16Array(0), direct: new Uint32Array(0), nv: 0, missing, wheel: new Float32Array(0) }, geos: [Geo, Geo][][] = []
+  const lib: Library = { roomV: 0, roomI: 0, shapes: [], byId: new Map(), verts: new Uint32Array(0), index: new Uint16Array(0), nv: 0, missing, wheel: new Float32Array(0) }, geos: [Geo, Geo][][] = []
   const put = (s: Omit<Shape, 'lods'>, lods: Geo[]) => { // a fourth one is `close`
     lib.byId.set(s.id, lib.shapes.length); lib.shapes.push({ ...s, lods: [] }); geos.push(lods.map((g, k) => { const [glass, solid] = split(g, q => q === KIND.GLASS); return (k === 0 || k === 3) && glass.idx.length ? [solid, glass] : [g, pick(g, [])] })) }
   const files = await Promise.all(TYPES.map(async t => { const e = info.find(x => x.id === t.model); if (!e) return null; try { return { e, lods: readGlb(await get.bin('assets/vehicles/' + e.file), decoder, ['lod0', 'lod1', 'lod2', 'near', 'driver']) } } catch (err) { console.warn('[traffic]', t.model, err); return null } }))
@@ -59,13 +59,13 @@ export async function loadLibrary(get: { json(p: string): Promise<any>; bin(p: s
   for (const q of loose) if (q) { put({ id: q.p.id, ...none, paints: q.p.paints }, q.lods); for (const [id, a] of Object.entries<any>(q.p.on)) { const k = lib.byId.get(id); if (k !== undefined) lib.shapes[k].box = { shape: lib.shapes.length - 1, x: a.x, y: a.y, z: a.z } } }
   // --- one buffer for all
   let nv = 0, ni = 0; for (const s of geos) for (const [a, b] of s) { nv += (a.pos.length + b.pos.length) / 3; ni += a.idx.length + b.idx.length } for (const { g } of thins) { nv += g.pos.length / 3; ni += g.idx.length }
-  lib.nv = nv; lib.verts = new Uint32Array(nv * 4); lib.index = new Uint16Array(ni); lib.direct = new Uint32Array(ni); let v = 0, i = 0
+  lib.nv = nv; lib.verts = new Uint32Array(nv * 4); lib.index = new Uint16Array(ni); let v = 0, i = 0
   geos.forEach((s, k) => s.forEach(([a, b], l) => {
     if (l > 0 && geos[k][l][0] === geos[k][l - 1][0]) { lib.shapes[k].lods.push(lib.shapes[k].lods[l - 1]); return }
-    const v0 = v, i0 = i, na = a.pos.length / 3; packGeo(a, lib.verts, v); packGeo(b, lib.verts, v + na); for (const q of a.idx) { lib.index[i] = q; lib.direct[i++] = q + v0 } for (const q of b.idx) { lib.index[i] = q + na; lib.direct[i++] = q + na + v0 } v += na + b.pos.length / 3; if (v - v0 > 65535) console.warn('[traffic] too many vertices in', lib.shapes[k].id)
+    const v0 = v, i0 = i, na = a.pos.length / 3; packGeo(a, lib.verts, v); packGeo(b, lib.verts, v + na); for (const q of a.idx) { lib.index[i++] = q } for (const q of b.idx) { lib.index[i++] = q + na } v += na + b.pos.length / 3; if (v - v0 > 65535) console.warn('[traffic] too many vertices in', lib.shapes[k].id)
     lib.shapes[k].lods.push({ v0, i0, ni: a.idx.length, g0: i0 + a.idx.length, ng: b.idx.length })
   }))
-  for (const { k, g, need } of thins) { packGeo(g, lib.verts, v); lib.shapes[k].thin = { lod: { v0: v, i0: i, ni: g.idx.length, g0: i + g.idx.length, ng: 0 }, need }; for (const q of g.idx) { lib.index[i] = q; lib.direct[i++] = q + v } v += g.pos.length / 3 }
+  for (const { k, g, need } of thins) { packGeo(g, lib.verts, v); lib.shapes[k].thin = { lod: { v0: v, i0: i, ni: g.idx.length, g0: i + g.idx.length, ng: 0 }, need }; for (const q of g.idx) { lib.index[i++] = q } v += g.pos.length / 3 }
   for (const s of lib.shapes) { if (s.lods.length > 3) s.close = s.lods.pop(); if (!s.lods.length) s.lods = [0, 1, 2].map(() => ({ v0: 0, i0: 0, ni: 0, g0: 0, ng: 0 })) }
   lib.wheel = new Float32Array(lib.shapes.length * WHEELS * 4); lib.shapes.forEach((s, k) => s.wheels.forEach((q, j) => lib.wheel.set([q.x, q.y, q.z, q.steer ? -q.r : q.r], (k * WHEELS + j) * 4))); lib.shapes.forEach((s, k) => s.doors?.forEach(q => lib.wheel.set([q.x, q.y, q.z, q.open], (k * WHEELS + q.at) * 4))); return lib
 }

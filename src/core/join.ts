@@ -1,5 +1,7 @@
 // Puts the tables of the areas together into those of the one map (docs/AREAS.md). HITEC City's lie in public/world, those of the others in public/world/areas/<id>; the game asks for `world/roads.json` as if there were one.
 // Pure code without three.js or DOM: the page, the workers and the tests use the same.
+import { free } from './free.ts'
+import { forAll } from './tidy.ts'
 import { AREAS, BAKED as geo_baked } from './geo.ts'
 import { PROP, PROPS, PROP0 } from './kinds.ts'
 import { NODE } from './roads.ts'
@@ -37,7 +39,7 @@ export function joinHeights(list: { meta: HeightTable; h: Int16Array; box: numbe
   const step = list[0].meta.step, zones = list.filter(a => !a.meta.waters?.length && a.meta.lakeY !== undefined).map(a => [...a.box, a.meta.lakeY!]), waters = list.flatMap(a => a.meta.waters ?? [])
   if (list.length === 1) return { meta: { ...list[0].meta, zones: [] }, h: list[0].h }
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const { meta: m } of list) { if (m.step !== step || (m.x0 / step) % 1 || (m.z0 / step) % 1) throw new Error('the height lattices of the areas do not fall together'); x0 = Math.min(x0, m.x0); z0 = Math.min(z0, m.z0); x1 = Math.max(x1, m.x0 + (m.nx - 1) * step); z1 = Math.max(z1, m.z0 + (m.nz - 1) * step) }
-  const nx = (x1 - x0) / step + 1, nz = (z1 - z0) / step + 1, h = new Int16Array(nx * nz), known = new Uint8Array(nx * nz)
+  const nx = (x1 - x0) / step + 1, nz = (z1 - z0) / step + 1, h = forAll(nx * nz), known = new Uint8Array(nx * nz)
   for (const { meta: m, h: a } of list) { const i = (m.x0 - x0) / step, j = (m.z0 - z0) / step; for (let v = 0; v < m.nz; v++) { const at = (j + v) * nx + i; h.set(a.subarray(v * m.nx, (v + 1) * m.nx), at); known.fill(1, at, at + m.nx) } }
   if (around) { const m = around.meta, a = around.h, k = step / m.step; for (let v = 0, o = 0; v < nz; v++) { const w = Math.min(m.nz - 1.001, Math.max(0, (z0 - m.z0) / m.step + v * k)), r = w | 0, f = w - r; for (let u = 0; u < nx; u++, o++) if (!known[o]) { const s = Math.min(m.nx - 1.001, Math.max(0, (x0 - m.x0) / m.step + u * k)), q = s | 0, e = s - q, p = r * m.nx + q; h[o] = Math.round((a[p] * (1 - e) + a[p + 1] * e) * (1 - f) + (a[p + m.nx] * (1 - e) + a[p + m.nx + 1] * e) * f) } } }
   else for (let v = 0; v < nz; v++) { let last = -1; for (let u = 0; u < nx; u++) { const o = v * nx + u; if (known[o]) { if (last < 0) h.fill(h[o], v * nx, o); last = o } else if (last >= 0) h[o] = h[last] } }
@@ -147,12 +149,11 @@ export async function joined(path: string, get: Get): Promise<any> {
 export async function heights(get: Get) {
   const one = async (a: { id: string; box: number[] }) => { const p = inArea('world/height.json', a.id), meta = await get<HeightTable>(p, 'json'); return { meta, h: new Int16Array(await get<ArrayBuffer>(p.replace('height.json', (meta.file as string) ?? 'height.bin'), 'bin')), box: a.box } }
   const [list, around] = await Promise.all([Promise.all(BAKED.map(a => one(a).catch(e => { if (a.id === 'hitec') throw e; console.warn('[map] heights of', a.id, 'are missing:', String(e)); return null }))), (async () => { const meta = await get<HeightTable>('world/around.json', 'json'); return { meta, h: new Int16Array(await get<ArrayBuffer>('world/around.bin', 'bin')) } })().catch(() => null)])
-  return joinHeights(list.filter(a => a) as NonNullable<(typeof list)[number]>[], around)
-}
+  const own = list.filter(a => a) as NonNullable<(typeof list)[number]>[], out = joinHeights(own, around); for (const a of [...own, around]) if (a && a.h !== out.h) free(a.h); return out}
 /** Where people come from, for every area but the first, whose table lies in the code (src/people/places.json). */
 export const crowds = (get: Get) => pieces('world/crowd.json', (p, kind) => p === 'world/crowd.json' ? Promise.resolve(null as any) : get(p, kind)).then(l => l.filter(a => a))
 export async function sounds(get: Get) { const [m, g] = await Promise.all([pieces('assets/audio/places.json', get), pieces('assets/audio/places.bin.gz', (p, _k) => get(p, 'bin'))]); return joinSounds(m.flatMap((meta, k) => meta && g[k] ? [{ meta, g: new Uint8Array(g[k]) }] : [])) }
 /** For workers, which fetch by themselves: `url` gives the address of a path, `ready` what came ahead (Assets.handed). */
 export const fetcher = (url: (p: string) => string, open: (b: ArrayBuffer) => Promise<ArrayBuffer>, openJson: (b: ArrayBuffer) => Promise<any>, ready: Record<string, ArrayBuffer> = {}): Get => async (p, kind) => {
-  let b = ready[p]; if (!b) { const r = await fetch(url(p)); if (!r.ok || (r.headers.get('content-type') ?? '').startsWith('text/html')) throw new Error(`${p}: ${r.status}`); b = await r.arrayBuffer() } return kind === 'json' ? openJson(b) : open(b) as any
+  let b = ready[p]; if (!b) { const r = await fetch(url(p)); if (!r.ok || (r.headers.get('content-type') ?? '').startsWith('text/html')) throw new Error(`${p}: ${r.status}`); b = await r.arrayBuffer() } else delete ready[p] /* opening uses it up */; return kind === 'json' ? openJson(b) : open(b) as any
 }

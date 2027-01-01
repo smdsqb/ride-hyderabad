@@ -270,7 +270,10 @@ test('Binary assets · packed and raw readers agree, including files already dec
   const { gzipSync } = await import('node:zlib')
   const raw=Uint8Array.from([12,0,1,7,32,0,31,139,255])
   const gz=new Uint8Array(gzipSync(raw))
-  assert.deepEqual(new Uint8Array(await unpackBin(gz.buffer)),raw)
+  // opening uses the packed file up: its memory goes back at once, so nobody may read it afterwards
+  const once=gz.slice()
+  assert.deepEqual(new Uint8Array(await unpackBin(once.buffer)),raw)
+  assert.equal(once.buffer.byteLength,0)
   for(const arr of [new Uint8Array(),new Uint8Array([31]),raw]) {
     assert.equal(await unpackBin(arr.buffer),arr.buffer)
   }

@@ -14,7 +14,7 @@ const mixAmt = uniform(0), mirrorY = uniform(0), mirrorVP = uniform(new Matrix4(
 const fr = new Frustum(), pm = new Matrix4(), ball = new Sphere(new Vector3(), 48)
 function material(ctx: Ctx, d: Uint8Array) {
   const g = ctx.ground, e = ctx.env.u as any, wt = waveTile(); const wave = new DataTexture(wt.data, 256, 256, RGBAFormat, UnsignedByteType); wave.wrapS = wave.wrapT = RepeatWrapping; wave.magFilter = LinearFilter; wave.minFilter = LinearMipmapLinearFilter; wave.generateMipmaps = true; wave.colorSpace = NoColorSpace; wave.anisotropy = 8; wave.needsUpdate = true
-  const dt = new DataTexture(d as Uint8Array<ArrayBuffer>, g.nx, g.nz, RedFormat, UnsignedByteType); dt.magFilter = dt.minFilter = LinearFilter; dt.colorSpace = NoColorSpace; dt.unpackAlignment = 1; dt.needsUpdate = true
+  const dt = new DataTexture(d as Uint8Array<ArrayBuffer>, g.nx, g.nz, RedFormat, UnsignedByteType); dt.magFilter = dt.minFilter = LinearFilter; dt.colorSpace = NoColorSpace; dt.unpackAlignment = 1; dt.needsUpdate = true; dt.userData.once = true
   const m = new MeshStandardNodeMaterial(); m.name = 'lake'; m.metalness = 0; m.transparent = true; m.depthWrite = false
   const P = T(varying(positionGeometry, 'vWp')), wn = T(property('vec3', 'wNor')), wr = T(property('float', 'wRou')), wa = T(property('float', 'wAlp')), sl = T(property('vec2', 'wSlo')), refl = T(property('vec4', 'wRef')), under = T(property('vec3', 'wUnd')), dome = (ctx.scene as any).environmentNode as any
   const waves = texture(wave) as any, deep = texture(dt) as any

@@ -21,7 +21,7 @@ const OVER = import.meta.glob<string>('./far/over-*.webp', { query: '?url', impo
 /** Ground heights the patches ask for: 16 m apart over all tiles, which is all a patch has corners for. */
 const HS = 16, HX = Math.min(...TILES.map(t => t.i)) * TILE - HS, HZ = Math.min(...TILES.map(t => t.j)) * TILE - HS, HN = (Math.max(...TILES.map(t => t.i + 1)) * TILE - HX) / HS + 2, HM = (Math.max(...TILES.map(t => t.j + 1)) * TILE - HZ) / HS + 2
 interface Patches { mesh: Mesh; off: InstancedBufferAttribute; tiles: number[] }
-const picture = async (url: string) => { const b = await (await fetch(url)).blob(), im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new Texture(im as any); t.colorSpace = SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 8; t.premultiplyAlpha = false; t.needsUpdate = true; return { t, bytes: b.size } }
+const picture = async (url: string) => { const b = await (await fetch(url)).blob(), im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new Texture(im as any); t.colorSpace = SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 8; t.premultiplyAlpha = false; t.name = 'far ' + im.width + ' x ' + im.height; t.userData.squeeze = 'colour'; t.needsUpdate = true; return { t, bytes: b.size } }
 const binary = async (url: string) => {
   const res = await fetch(url)
   if (!res.ok) throw Error(url + ' ' + res.status)

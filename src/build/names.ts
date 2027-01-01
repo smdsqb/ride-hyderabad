@@ -8,7 +8,7 @@ import type { BuildingRec, Trade } from './styles.ts'
 export const words = (s: string) => s.toLowerCase().replace(/&/g, ' and ').replace(/['’.]/g, '').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).sort()
 /** True if two names say the same: equal words, or one of two words or more contained in the other. */
 export const same = (a: readonly string[], b: readonly string[]) => { const [s, l] = a.length <= b.length ? [a, b] : [b, a]; return s.length > 0 && (s.length > 1 || l.length === 1) && s.every(w => l.includes(w)) }
-export interface Lettering { big: Name[]; small: Name[]; real: Name[]; cells: Map<string, number[]>; at: Map<string, number>; /** real names without a cell */ over: number }
+export interface Lettering { big: Name[]; small: Name[]; real: Name[]; cells: Map<string, number[]>; at: Map<string, number>; /** so many of them stand in large cells */ fronts: number; /** real names without a cell */ over: number }
 const key = (name: string, te?: string) => name + '\u0001' + (te ?? '')
 /** Everything that is lettered in the city. The same in every worker, because all read the same data. `drawn`: is this building drawn here? */
 export function lettering(recs: readonly BuildingRec[], drawn: (r: BuildingRec) => boolean = () => true): Lettering {
@@ -20,7 +20,7 @@ export function lettering(recs: readonly BuildingRec[], drawn: (r: BuildingRec) 
   for (const [k, i] of at) if (i < fronts && !real[i].te) real[i].strip = stripOf(real[i].en, least.get(k) ?? 0) || undefined
   const W = real.map(n => words(n.en)), T = new Set(real.map(n => n.te).filter(Boolean)), clash = (n: Name) => { const w = words(n.en); return !!n.te && T.has(n.te) || W.some(q => same(w, q)) }
   const over = setReal(fronts, real.length - fronts), big = chooseNames(recs, clash), small = SMALL.map((n, i) => i < 48 && clash(n) ? { en: `Plot No. ${11 + i * 3}`, te: '' } : n)
-  return { big, small, real, cells: cellsFor(big), at, over }
+  return { big, small, real, cells: cellsFor(big), at, fronts, over }
 }
 /** The cell of a real name, or null if there is none. */
 export const realOf = (l: Lettering, name?: string, te?: string): Face | null => { const i = name ? l.at.get(key(name, te)) : undefined; return i === undefined ? null : realFace(i, l.real[i].strip) }

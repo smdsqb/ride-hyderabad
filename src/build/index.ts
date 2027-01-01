@@ -12,19 +12,20 @@ import { known } from '../towers/claims.ts'
 import { CellFade, makeMaterials, type BuildMats } from './facade.ts'
 import { cellOf, CELL, CELLS, CNX } from './plan.ts'
 import type { SkinOut } from './skin.ts'
-import type { Ask, Claims, Init, Letters, Made, PartsOut, Ready } from './worker.ts'
+import type { Ask, Made, PartsOut } from './make.ts'
+import type { Claims, Init, Letters, Ready } from './worker.ts'
 
 interface Group { meshes: { m: Mesh; part: boolean }[]; cells: number[]; soft: number; tris: number; bytes: number }
 interface Square { key: number; cells: number[]; x0: number; z0: number; x1: number; z1: number; state: 0 | 1 | 2; g: Group | null; want: boolean; d: number; kind: 'near' | 'close'; n: number }
 const NC = CELLS
 /** The short number of a cell of the map, for those that hold buildings. */
 const numbers = new Map<number, number>()
-export const S = { mats: null as unknown as BuildMats, fade: null as unknown as CellFade, workers: [] as Worker[], busy: [] as number[], blocks: [] as Group[], city: [] as Block[], clutter: 700, real: 0, /** for measuring: 1 skyline, 2 near parts, 4 close relief, 8 their shadows are not drawn */ off: 0, near: [] as Square[], close: [] as Square[], ofNear: new Int32Array(NC).fill(-1), ofClose: new Int32Array(NC).fill(-1), ofBlock: new Int32Array(NC).fill(-1), wNear: new Float32Array(NC), wClose: new Float32Array(NC), active: new Set<number>(), queue: [] as { q: Square; m: Made }[], solids: [] as { owner: string; w: Float32Array; at: number }[], asks: [] as { a: Ask; d: number }[], pend: new Map<number, (m: Made) => void>(), id: 1, px: 1e9, pz: 1e9, cityMs: 0, lettersMs: 0, workMs: 0, workN: 0, workMax: 0, upBytes: 0, count: 0, left: 0, dirty: false }
+export const S = { mats: null as unknown as BuildMats, fade: null as unknown as CellFade, helpers: [] as Helper[], /** what the lasting helpers hold */ packed: null as { squares: number; bytes: number } | null, /** ms at which the ride began */ began: 0, blocks: [] as Group[], city: [] as Block[], clutter: 700, real: 0, /** for measuring: 1 skyline, 2 near parts, 4 close relief, 8 their shadows are not drawn */ off: 0, near: [] as Square[], close: [] as Square[], ofNear: new Int32Array(NC).fill(-1), ofClose: new Int32Array(NC).fill(-1), ofBlock: new Int32Array(NC).fill(-1), wNear: new Float32Array(NC), wClose: new Float32Array(NC), active: new Set<number>(), queue: [] as { q: Square; m: Made }[], solids: [] as { owner: string; w: Float32Array; at: number }[], asks: [] as { a: Ask; d: number }[], pend: new Map<number, (m: Made) => void>(), id: 1, px: 1e9, pz: 1e9, cityMs: 0, lettersMs: 0, workMs: 0, workN: 0, workMax: 0, upBytes: 0, count: 0, left: 0, dirty: false }
 
 function skinGeometry(s: SkinOut) {
   const g = new BufferGeometry(), a = new InterleavedBuffer(s.a, 6), n = new InterleavedBuffer(s.n, 4), c = new InterleavedBuffer(s.c, 8)
   g.setAttribute('position', new InterleavedBufferAttribute(a, 4, 0, true)); g.setAttribute('cell2', new InterleavedBufferAttribute(a, 2, 2, true)); g.setAttribute('uv', new InterleavedBufferAttribute(a, 2, 4, true)); g.setAttribute('normal', new InterleavedBufferAttribute(n, 4, 0, true)); g.setAttribute('nm4', new InterleavedBufferAttribute(n, 4, 0, true)); g.setAttribute('bA', new InterleavedBufferAttribute(c, 4, 0, true)); g.setAttribute('bB', new InterleavedBufferAttribute(c, 4, 4, true))
-  g.setIndex(new BufferAttribute(s.index, 1)); g.boundingSphere = new Sphere(new Vector3((s.sphere[0] - s.o[0]) / s.s, (s.sphere[1] - s.o[1]) / s.s, (s.sphere[2] - s.o[2]) / s.s), s.sphere[3] / s.s); return g
+  g.setIndex(new BufferAttribute(s.index, 1)); g.boundingSphere = new Sphere(new Vector3((s.sphere[0] - s.o[0]) / s.s, (s.sphere[1] - s.o[1]) / s.s, (s.sphere[2] - s.o[2]) / s.s), s.sphere[3] / s.s); g.userData.own = true; return g
 }
 function skinMesh(s: SkinOut, name: string) {
   const m = new Mesh(skinGeometry(s), S.mats.hard); m.name = name; m.matrixAutoUpdate = false; m.matrix.makeScale(s.s, s.s, s.s).setPosition(s.o[0], s.o[1], s.o[2]); m.updateMatrixWorld(true); m.matrixWorldAutoUpdate = false; m.castShadow = m.receiveShadow = true; return m
@@ -33,7 +34,7 @@ interface Block { shade: Mesh; base: Mesh; /** what is in view beyond the widest
 /** A skyline block as meshes over one set of buffers: walls and rooftop clutter for the camera, all walls for the far shadow, the run of pieces round the rider for the near shadows. */
 function cityMeshes(ctx: Ctx, s: SkinOut, name: string): Block {
   const g = skinGeometry(s), sp = s.split!, base = s.base!, piece = (a: number, n: number, layer: number) => {
-    const p = new BufferGeometry(); for (const k in g.attributes) p.setAttribute(k, g.attributes[k]); p.setIndex(g.index); p.setDrawRange(a, n); p.boundingSphere = g.boundingSphere
+    const p = new BufferGeometry(); for (const k in g.attributes) p.setAttribute(k, g.attributes[k]); p.setIndex(g.index); p.setDrawRange(a, n); p.boundingSphere = g.boundingSphere; p.userData.own = true
     const m = new Mesh(p, S.mats.hard); m.matrixAutoUpdate = false; m.matrix.makeScale(s.s, s.s, s.s).setPosition(s.o[0], s.o[1], s.o[2]); m.updateMatrixWorld(true); m.matrixWorldAutoUpdate = false; m.receiveShadow = true; m.castShadow = layer !== LAYER.MAIN; m.name = name; m.layers.set(layer); ctx.scene.add(m); return m
   }
   const shade = piece(0, base, LAYER.SHADOW_NEAR); shade.visible = false
@@ -80,7 +81,23 @@ const eachGroup = (c: number, d: number) => { const b = S.ofBlock[c], n = S.ofNe
 const drop = (ctx: Ctx, g: Group) => { for (const q of g.meshes) { ctx.scene.remove(q.m); q.m.geometry.dispose() } }
 
 const ask = (a: Omit<Ask, 'id'>, d: number) => new Promise<Made>(done => { const id = S.id++; S.pend.set(id, done); S.asks.push({ a: { ...a, id }, d }) })
-function pumpAsks() { while (S.asks.length) { let w = -1; for (let i = 0; i < S.busy.length; i++) if (S.busy[i] < 1) { w = i; break } if (w < 0) return; let b = 0; for (let i = 1; i < S.asks.length; i++) if (S.asks[i].d < S.asks[b].d) b = i; const q = S.asks.splice(b, 1)[0]; S.busy[w]++; S.workers[w].postMessage(q.a) } }
+interface Helper { w: Worker; busy: number; /** gets nothing more and is closed when its last answer is in */ last: boolean }
+const helper = (w: Worker): Helper => { const h = { w, busy: 0, last: false }; S.helpers.push(h); return h }
+const close = (h: Helper) => { h.last = true; if (h.busy) return; h.w.terminate(); S.helpers = S.helpers.filter(q => q !== h) }
+function taken(h: Helper, m: Made) { h.busy--; const f = S.pend.get(m.id); S.pend.delete(m.id); f?.(m); if (h.last) close(h); pumpAsks() }
+/**
+ * The helpers of the start know every house of the city. Once the ride is under way the first of them packs the city up in squares, goes on answering meanwhile, and one or two that open only the squares
+ * round the rider take its place (keep.worker.ts). If that goes wrong, it stays. ?packets=0 is the old way.
+ */
+let handed = false
+function handOver(ctx: Ctx) {
+  handed = true; const old = [...S.helpers], first = old[0], many = ctx.quality.device || ctx.quality.lean ? 1 : 2, fresh: Worker[] = []; let ready = 0; for (const h of old) if (h !== first) close(h)
+  const stay = (why: unknown) => { console.warn('[build] the helper of the start stays:', why); for (const w of fresh) w.terminate(); fresh.length = 0 }
+  for (let i = 0; i < many; i++) { const w = new Worker(new URL('./keep.worker.ts', import.meta.url), { type: 'module', name: 'houses' }); fresh.push(w); w.onerror = e => stay(e.message)
+    w.onmessage = e => { if (e.data.t !== 'ready' || ++ready < many || !fresh.length) return; S.packed = e.data; for (const w of fresh) { const h = helper(w); w.onerror = e => console.error('[build] near houses:', e.message); w.onmessage = e => taken(h, e.data) } close(first); pumpAsks() } }
+  const on = first.w.onmessage!; first.w.onmessage = e => { const t = e.data.t; if (t === 'unpacked') stay(e.data.error); else if (t === 'base' || t === 'packet' || t === 'packed') for (const w of fresh) w.postMessage(e.data); else on.call(first.w, e) }; first.w.postMessage({ t: 'pack' })
+}
+function pumpAsks() { while (S.asks.length) { const w = S.helpers.find(h => !h.busy && !h.last); if (!w) return; let b = 0; for (let i = 1; i < S.asks.length; i++) if (S.asks[i].d < S.asks[b].d) b = i; const q = S.asks.splice(b, 1)[0]; w.busy++; w.w.postMessage(q.a) } }
 
 /** Which squares and cells should have detail, from where the rider is and is going. */
 function want(ctx: Ctx, x: number, z: number) {
@@ -115,7 +132,7 @@ function addSolids(ctx: Ctx, n: number) {
 
 /** The lettering arrives while the city is still being built; every material that shows boards then reads the new texture. */
 function setLetters(l: Letters) {
-  const t = new DataTexture(l.data, l.w, l.h, RGFormat); t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.unpackAlignment = 2; t.needsUpdate = true
+  const t = new DataTexture(l.data, l.w, l.h, RGFormat); t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.unpackAlignment = 2; t.needsUpdate = true; t.userData.once = true; t.name = 'signs'; t.userData.squeeze = 'pair' // 40 MB of lettering that nobody reads again once it is on the chip
   S.mats.signNode.value = t; S.mats.signH.value = l.h * 4096 / l.w; S.real = l.real; S.lettersMs = l.ms; if (!l.telugu) console.warn('[build] no Telugu font on this machine: boards are in English only')
 }
 let started = false, rushEnd = 0
@@ -131,8 +148,8 @@ const sys: System = {
     const far = (l: Landmark) => { const [x, z] = l.at, y = g.base(x, z), m = new Mesher(); l.far(m, ctx, y); return { built: m.out(), x, y, z } }
     const n = ctx.quality.lean || ctx.quality.device ? 1 /* each holds a copy of the city (core/rescue.ts) */ : clamp(Math.floor((navigator.hardwareConcurrency || 4) / 3), 2, 3), t0 = performance.now()
     const first = await Promise.all(Array.from({ length: n }, (_, index) => new Promise<Ready>((ok, no) => {
-      const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'buildings' }); S.workers.push(w); S.busy.push(0); w.onerror = e => no(new Error('building worker: ' + e.message))
-      w.onmessage = e => { const m = e.data; if (m.t === 'ready') ok(m); else if (m.t === 'carry') askLandmarks(m.lm, IDS(), MODELS(), p, far, undefined, known).catch(e => { console.error('[build] landmarks', e); return [] }).then(list => { for (const q of S.workers) q.postMessage({ t: 'claims', list } satisfies Claims) }); else if (m.t === 'letters') setLetters(m); else if (m.t === 'failed') no(new Error(m.error)); else { S.busy[index]--; const f = S.pend.get(m.id); S.pend.delete(m.id); f?.(m); pumpAsks() } }
+      const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'buildings' }); const own = helper(w); w.onerror = e => no(new Error('building worker: ' + e.message))
+      w.onmessage = e => { const m = e.data; if (m.t === 'ready') ok(m); else if (m.t === 'carry') askLandmarks(m.lm, IDS(), MODELS(), p, far, undefined, known).catch(e => { console.error('[build] landmarks', e); return [] }).then(list => { for (const q of S.helpers) q.w.postMessage({ t: 'claims', list } satisfies Claims) }); else if (m.t === 'letters') setLetters(m); else if (m.t === 'failed') no(new Error(m.error)); else taken(own, m) }
       const m: Init = { t: 'init', base, dir, index, of: n, tiles, h, letters: ctx.quality.level > 1 ? 1 : 0.5 }; w.postMessage(m)
     })))
     S.cityMs = performance.now() - t0; S.count = first[0].n - first[0].left; S.left = first[0].left
@@ -151,8 +168,9 @@ const sys: System = {
     const p = ask({ t: 'solids', key: 0, list }, 0).then(m => { if (m.walls && gen.get(owner) === my) S.solids.push({ owner, w: m.walls, at: 0 }) }); pumpAsks(); if (!started) { await p; addSolids(ctx, 1e9) }
   },
   update(dt, ctx) {
-    const p = ctx.player, far = Math.hypot(p.x - S.px, p.z - S.pz); if (!started || far > 90) rushEnd = ctx.frame + 40; if (ctx.frame > 4) started = true; const rush = ctx.frame < rushEnd
+    const p = ctx.player, far = Math.hypot(p.x - S.px, p.z - S.pz); if (!started || far > 90) rushEnd = ctx.frame + 40; if (ctx.frame > 4) { started = true; S.began ||= performance.now() } const rush = ctx.frame < rushEnd
     if (far > 6 || ctx.frame % 60 === 0) { S.px = p.x; S.pz = p.z; want(ctx, p.x + p.vx * 1.2, p.z + p.vz * 1.2); pumpAsks() }
+    if (!handed && started && performance.now() - S.began > 4000 && !S.asks.length && !S.pend.size && ctx.params.get('packets') !== '0') handOver(ctx)
     // Uploads: at most 2 MB a frame while riding; after a jump, everything that is ready.
     let room = rush ? 64e6 : 2e6; while (S.queue.length && room > 0) { let i = 0; for (let k = 1; k < S.queue.length; k++) if (S.queue[k].q.d < S.queue[i].q.d) i = k; const [q] = S.queue.splice(i, 1); room -= arrive(ctx, q.q, q.m) }
     addSolids(ctx, rush ? 4000 : 160)
@@ -166,6 +184,6 @@ const sys: System = {
     if (ctx.params.has('boff')) hide(+ctx.params.get('boff')!); cull(ctx); if (S.dirty) { S.dirty = false; S.fade.tex.needsUpdate = true }
     const hr = ctx.env.hour < 12 ? ctx.env.hour + 24 : ctx.env.hour, eve = (a: number, b: number) => clamp(hr - a, 0, 1) * clamp(b - hr, 0, 1); S.mats.lit.value.set(Math.min(1, eve(17, 21.5) * 0.95 + eve(20.5, 32) * 0.3), Math.min(1, eve(17.5, 23.5) + eve(22.5, 31) * 0.1), Math.min(1, eve(17, 23) + eve(22, 32) * 0.12), Math.min(1, eve(17, 24) * 0.9 + eve(23, 31) * 0.35))
   },
-  stats: () => ({ buildings: S.count, realNames: S.real, leftOut: S.left, cityMs: Math.round(S.cityMs), lettersMs: Math.round(S.lettersMs), near: S.near.filter(s => s.g).length, close: S.close.filter(s => s.g).length, closeTris: S.close.reduce((n, s) => n + (s.g?.tris ?? 0), 0), nearTris: S.near.reduce((n, s) => n + (s.g?.tris ?? 0), 0), cityTris: S.blocks.reduce((n, g) => n + g.tris, 0), workAvg: +(S.workMs / Math.max(1, S.workN)).toFixed(1), workMax: +S.workMax.toFixed(1), waiting: S.queue.length + S.asks.length + S.pend.size, mbUp: +(S.upBytes / 1e6).toFixed(1) }),
+  stats: () => ({ buildings: S.count, realNames: S.real, leftOut: S.left, cityMs: Math.round(S.cityMs), lettersMs: Math.round(S.lettersMs), near: S.near.filter(s => s.g).length, close: S.close.filter(s => s.g).length, closeTris: S.close.reduce((n, s) => n + (s.g?.tris ?? 0), 0), nearTris: S.near.reduce((n, s) => n + (s.g?.tris ?? 0), 0), cityTris: S.blocks.reduce((n, g) => n + g.tris, 0), workAvg: +(S.workMs / Math.max(1, S.workN)).toFixed(1), workMax: +S.workMax.toFixed(1), waiting: S.queue.length + S.asks.length + S.pend.size, mbUp: +(S.upBytes / 1e6).toFixed(1), helpers: S.helpers.length, packets: S.packed?.squares ?? 0, packetMB: +((S.packed?.bytes ?? 0) / 1e6).toFixed(1) }),
 }
 export default sys

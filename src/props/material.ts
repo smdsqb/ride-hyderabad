@@ -7,8 +7,8 @@ import { dusk, lampLight } from './lightgrid'
 const A: any = attribute, qrot = (q: any, v: any) => v.add(cross(q.xyz, cross(q.xyz, v).add(v.mul(q.w))).mul(2))
 export interface PropGfx { solid: MeshStandardNodeMaterial; cut: MeshStandardNodeMaterial; lib: DataTexture; art: any; rects: DataTexture }
 export function makeMaterials(ctx: Ctx, lib: LibOut, atlas: Texture, rects: Float32Array, gr: { data: Uint8Array; size: number; layers: number }): PropGfx {
-  const gt = new DataArrayTexture(gr.data as any, gr.size, gr.size, gr.layers); gt.format = RGBAFormat; gt.type = UnsignedByteType; gt.wrapS = gt.wrapT = RepeatWrapping; gt.minFilter = LinearMipmapLinearFilter; gt.magFilter = LinearFilter; gt.generateMipmaps = true; gt.anisotropy = 4; gt.needsUpdate = true; gt.name = 'props grain'
-  const lt = new DataTexture(lib.data as any, lib.width, lib.height, RGBAIntegerFormat, UnsignedIntType); lt.minFilter = lt.magFilter = NearestFilter; lt.generateMipmaps = false; lt.unpackAlignment = 1; lt.needsUpdate = true; lt.name = 'props library'
+  const gt = new DataArrayTexture(gr.data as any, gr.size, gr.size, gr.layers); gt.format = RGBAFormat; gt.type = UnsignedByteType; gt.wrapS = gt.wrapT = RepeatWrapping; gt.minFilter = LinearMipmapLinearFilter; gt.magFilter = LinearFilter; gt.generateMipmaps = true; gt.anisotropy = 4; gt.needsUpdate = true; gt.name = 'props grain'; gt.userData.once = true
+  const lt = new DataTexture(lib.data as any, lib.width, lib.height, RGBAIntegerFormat, UnsignedIntType); lt.minFilter = lt.magFilter = NearestFilter; lt.generateMipmaps = false; lt.unpackAlignment = 1; lt.needsUpdate = true; lt.name = 'props library'; lt.userData.once = true; lib.data = new Uint32Array(0); gr.data = new Uint8Array(0) // the textures have them until they are on the chip
   const rt = new DataTexture(rects as any, rects.length / 4, 1, RGBAFormat, FloatType); rt.minFilter = rt.magFilter = NearestFilter; rt.wrapS = rt.wrapT = ClampToEdgeWrapping; rt.colorSpace = NoColorSpace; rt.needsUpdate = true
   const art = texture(atlas), grain = texture(gt as any), e = ctx.env.u
   const make = (cut: boolean) => {

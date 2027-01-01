@@ -1,5 +1,6 @@
 // Shading of plants: one light model for leaves and bark, one for far pictures, one for grass. All vertices come from a texture,
 // so near trees, middle trees, far trees, shrubs and hedges of every species are one draw.
+import { free } from '../core/free.ts'
 import { DataArrayTexture, DataTexture, DoubleSide, LightingModel, LinearFilter, LinearMipmapLinearFilter, MeshBasicNodeMaterial, MeshStandardNodeMaterial, NearestFilter, NoColorSpace, RGBAFormat, RGBAIntegerFormat, SRGBColorSpace, UnsignedByteType, UnsignedIntType, FloatType, type Texture } from 'three/webgpu'
 import { BRDF_Lambert, Discard, Fn, If, abs, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, dFdx, dFdy, diffuseColor, dot, float, floor, fract, fwidth, int, ivec2, length, log2, max, min, mix, normalView, normalize, positionViewDirection, positionWorld, pow, screenCoordinate, select, sin, smoothstep, step, sqrt, texture, textureLoad, transformNormalToView, uint, uniform, varying, vec2, vec3, vec4 } from 'three/tsl'
 import type { Env } from '../core/env'
@@ -40,11 +41,13 @@ const rnd = (v: N) => fract(sin(v.mul(91.345)).mul(4375.85)) as N
 export interface VegMats { leaves: PlantMaterial; leavesShadow: MeshBasicNodeMaterial; far: PlantMaterial; farShadow: MeshBasicNodeMaterial; grass: PlantMaterial; plantTex: DataTexture; /** what a phone sends up at once (core/early.ts) */ early?: Texture[]; u: { push: N; near: N; fade: N; lampOn: N }; dispose(): void }
 export function vegMaterials(d: VegData, env: Env, plantData: Float32Array, plantW: number, msaa: boolean, keep = false, trial: ReadonlySet<string> = new Set()): VegMats {
   const e = env.u as N, M = d.meta; LeafLight.sky = e.skyColor; const h = d.half, col = array(d.col, M.size / h, M.size / h, M.layers.length, true, true), dat = array(d.dat, M.size / 2 / h, M.size / 2 / h, M.layers.length, false, true), ic = array(d.impCol, M.imp.w / h, M.imp.h / h, M.imp.n, true), id = array(d.impDat, M.imp.w / 2 / h, M.imp.h / 2 / h, M.imp.n, false)
+  // The colours are packed on the chip (core/squeeze.ts): 156 MB become 39. The four tables beside them (directions, gloss) have nothing in common with each other and would lose too much.
+  for (const [t, name] of [[col, 'plants near'], [ic, 'plants far']] as const) { t.name = name; t.userData.squeeze = 'colour'; t.userData.cut = true }
   const vt = new DataTexture(d.verts as any, d.texW, d.texH, RGBAIntegerFormat, UnsignedIntType); vt.minFilter = vt.magFilter = NearestFilter; vt.generateMipmaps = false; vt.needsUpdate = true
   const pt = new DataTexture(plantData as any, plantW, plantData.length / 4 / plantW, RGBAFormat, FloatType); pt.minFilter = pt.magFilter = NearestFilter; pt.generateMipmaps = false; pt.needsUpdate = true
   // About 135 MB of pictures and tables: once the GPU has a texture (three calls onUpdate after copy and mip levels) its source goes. Nobody writes to them again;
   // after a lost device they would have to be loaded anew, which the game does not do for any system.
-  if (!keep) { for (const t of [col, dat, ic, id, vt, pt] as any[]) t.onUpdate = () => { t.image.data = null; t.onUpdate = null }; d.col = d.dat = d.impCol = d.impDat = new Uint8Array(0); d.verts = new Uint32Array(0) }
+  if (!keep) { for (const t of [col, dat, ic, id, vt, pt] as any[]) t.onUpdate = () => { const a = t.image.data; t.image.data = null; t.onUpdate = null; free(a) }; d.col = d.dat = d.impCol = d.impDat = new Uint8Array(0); d.verts = new Uint32Array(0) }
   const u = { push: uniform(1), near: uniform(1), fade: uniform(1), lampOn: uniform(1) }, time = e.time as N, wind = (e.wind as N).mul((e.rain as N).mul(0.9).add(1)) as N
   /** Movement of a point: whole plant, branch, leaf. h: height above the foot (m), k: branch share, f: leaf share, ph: 0..1 of the branch, id: 0..1 of the plant. */
   const blow = (foot: N, h: N, k: N, f: N, ph: N, idn: N, p: N) => {
