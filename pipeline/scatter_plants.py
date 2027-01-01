@@ -293,6 +293,8 @@ def patch():
     for q in add:
         t = LISTED[q]; a = ANY.get(t['kind']) or ([t['kind']] if t['kind'] in K else ANY['any']); key = a[int(abs(t['x'] * 7 + t['z'] * 3)) % len(a)]; ti, tj = int(t['x'] // TILE), int(t['z'] // TILE); g = np.fromfile(f'{WORLD}/surf/t_{ti}_{tj}.bin', np.uint8).reshape(1024, 1024)[int((t['z'] - tj * TILE) * 4), int((t['x'] - ti * TILE) * 4)]
         rows[ti, tj].append([K[key][0], round(t['x'], 2), round(float(H.at(np.array([t['x']]), np.array([t['z']]))[0] + RAISE[g] + t.get('lift', 0)), 2), round(t['z'], 2), int(round(t.get('heading', rng.random() * 360))) % 360, round(float(np.clip(t['h'] / K[key][1], .35, 2.4)), 2), int(rng.integers(256)), bool(t.get('thin')), 'heading' not in t])
+    b = next(q['box'] for q in geo.AREAS['areas'] if q['id'] == geo.AREA); over = np.nonzero((x < b[0]) | (x > b[2]) | (z < b[1]) | (z > b[3]))[0]; road = [S[q] for q in ('asphalt', 'asphalt_old', 'concrete', 'dirt', 'hole')]
+    over = over[[surf_at(x[q], z[q]) in road for q in over]] if len(over) else over; gone[over] = True; print('  past the border on roads of a neighbour: taken away', len(over))
     D = off_decks(n, F, x, z, y, k, free, rings_, ours, ~gone); print('  crowns over decks and trunks on lanes', len(D), 'shifted', sum(1 for q, w in D if w and np.hypot(w[1] - x[q], w[3] - z[q]) > .3), 'only smaller', sum(1 for q, w in D if w and np.hypot(w[1] - x[q], w[3] - z[q]) <= .3), 'left out', sum(1 for q, w in D if not w))
     for q, w in D:
         gone[q] = True

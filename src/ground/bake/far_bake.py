@@ -9,6 +9,7 @@ Sources: Copernicus GLO-30 (heights), OpenStreetMap (roads, water, parks), Overt
 Usage: node tools/heavy.mjs cpu -- data/.venv/bin/python src/ground/bake/far_bake.py [over] [heights] [ring] [blocks]
 FAR_FROM=<folder> reads the areas' own tables from another public/world where it has them."""
 import gzip, json, math, os, subprocess, sys, time
+from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter, map_coordinates, minimum_filter, label, find_objects, zoom
@@ -36,7 +37,7 @@ def noise(n, cells, seed, octaves=4):
     for _ in range(octaves): g = r.random((cells + 3, cells + 3)); o += a * zoom(g, (n + 2 * n / cells) / (cells + 3) * 1.02, order=3)[:n, :n]; a *= .55; cells *= 2
     return (o - o.mean()) / o.std()
 def over():
-    pal = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f"import('{ROOT}/src/ground/looks.ts').then(m => console.log(JSON.stringify(Array.from({{length: 32}}, (_, i) => m.meanColour(i)))))"])); P = np.array(pal, np.float32); P = np.vstack([P, np.repeat(P[15:16], 224, 0)]); P[21] = P[1]; P[0] = P[15]
+    pal = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f"import('{Path(ROOT).as_uri()}/src/ground/looks.ts').then(m => console.log(JSON.stringify(Array.from({{length: 32}}, (_, i) => m.meanColour(i)))))"])); P = np.array(pal, np.float32); P = np.vstack([P, np.repeat(P[15:16], 224, 0)]); P[21] = P[1]; P[0] = P[15]
     for n in AREAS:
         t = [k for k, v in TI.items() if v == n]; have = [k for k in t if os.path.exists(own_file(f'surf/t_{k[0]}_{k[1]}.bin'))]
         if len(have) < len(t) / 2: print('over', n, 'has', len(have), 'of', len(t), 'tiles: left as it is'); continue

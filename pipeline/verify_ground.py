@@ -18,6 +18,9 @@ BUDGET = dict(tri_mean=9000, tri_max=20000, mb=9.0)      # CONTRACTS: triangles 
 rows = []
 def say(ok, what, got, want=''): rows.append((ok, what, got, want))
 
+BOX = next(a['box'] for a in AREAS['areas'] if a['id'] == AREA)
+def ours(o): return BOX[0] + 5 < o[0] < BOX[2] - 5 and BOX[1] + 5 < o[1] < BOX[3] - 5
+
 def js(n): return json.load(open(f'{WORLD}/{n}.json'))
 
 _mm = {}
@@ -79,18 +82,18 @@ def tables():
     # ends of decks
     ends = [(p[q][[0, 2]], p[q][1], k, q) for k, p in enumerate(d2) for q in (0, -1)]; et = STRtree([Point(e[0]) for e in ends]); loose = []; gs = []
     for (o, y, k, q) in ends:
-        if D[k]['kind'] == 'metro' or not (abs(o[0]) < 2225 and abs(o[1]) < 2430): continue
+        if D[k]['kind'] == 'metro' or not ours(o): continue
         mates = [abs(ends[j][1] - y) for j in et.query(Point(o), predicate='dwithin', distance=1.9 if D[k]['kind'] == 'foot' else 1.2) if ends[j][2] != k]; gr = abs(float(g.at(*o)) - y)
         if mates and min(mates) <= .03 and gr > .03: continue
         gs.append(gr)
         if gr > .03: loose.append((round(gr, 2), D[k]['id'], [round(float(v)) for v in o]))
-    loose.sort(reverse=True); say(not loose, 'deck ends meet the ground or another deck', f'{len(gs)} on the ground, worst {max(gs) * 100:.1f} cm; {len(loose)} open', '<= 3 cm')
+    loose.sort(reverse=True); say(not loose, 'deck ends meet the ground or another deck', f'{len(gs)} on the ground, worst {max(gs, default=0) * 100:.1f} cm; {len(loose)} open', '<= 3 cm')
     for v in loose[:12]: print('   open end:', v)
     # the same across the whole width: ground (with footpaths and kerbs as they lie) against the deck's edge; where decks join, the ground stays below them
     step = []; under = []; hidden = []; cnt = 0
     for (o, y, k, q) in ends:
         d, p = D[k], d2[k]; hw = d['w'] / 2 - .1
-        if d['kind'] in ('metro', 'underpass') or not (abs(o[0]) < 2225 and abs(o[1]) < 2430): continue      # a trench has no ground above it, see the check for holes
+        if d['kind'] in ('metro', 'underpass') or not ours(o): continue      # a trench has no ground above it, see the check for holes
         out_ = o - p[1 if q == 0 else -2][[0, 2]]; out_ = out_ / max(np.hypot(*out_), 1e-6); n_ = np.array([-out_[1], out_[0]]); lat = np.linspace(-hw, hw, 2 * int(np.ceil(hw / .5)) + 1); joined = any(ends[j][2] != k and D[ends[j][2]]['kind'] != 'metro' for j in et.query(Point(o), predicate='dwithin', distance=1.2)); name = (d['id'], [round(float(v)) for v in o]); cnt += 1
         if joined:
             a = np.arange(.25, 5, .5); yy = np.interp(a, cum(p[:, [0, 2]]) if q == 0 else cum(p[::-1][:, [0, 2]]), p[:, 1] if q == 0 else p[::-1][:, 1]); hi = hid = -9.
@@ -98,10 +101,11 @@ def tables():
             if hi > .03: under.append((round(hi, 2), *name))
             if hid > .03: hidden.append((round(hid, 2), *name))
         elif abs(float(g.at(*o)) - y) < .5: r = g.at(*(o[:, None] + out_[:, None] * .1 + n_[:, None] * lat)) - y; step.append((round(float(np.abs(r).max()), 3), *name))
-    step.sort(reverse=True); under.sort(reverse=True); badly = [v for v in step if v[0] > .03]; say(not badly and not under, 'deck ends across their whole width', f'{cnt} ends, {len(badly)} with a step over 3 cm, worst {step[0][0] * 100:.1f} cm; ground above a joint of decks at {len(under)} (and at {len(hidden)} under a hole, where the game has no ground, worst {max([v[0] for v in hidden], default=0)} m)', '<= 3 cm')
+    step.sort(reverse=True); under.sort(reverse=True); badly = [v for v in step if v[0] > .03]; say(not badly and not under, 'deck ends across their whole width', f'{cnt} ends, {len(badly)} with a step over 3 cm, worst {(step[0][0] if step else 0) * 100:.1f} cm; ground above a joint of decks at {len(under)} (and at {len(hidden)} under a hole, where the game has no ground, worst {max([v[0] for v in hidden], default=0)} m)', '<= 3 cm')
     for v in badly[:14]: print('   step at a deck end:', v)
     for v in under[:8]: print('   ground above a joint:', v)
-    W = js('water'); hj = js('height'); lake = next(w for w in W if w['name'] == 'Durgam Cheruvu'); say(abs(lake['y'] - hj['lakeY']) < 1e-6, 'lake level', f"{hj['lakeY']} m ({560 + hj['lakeY']:.1f} m above sea level), {len(W)} water bodies")
+    W = js('water'); hj = js('height'); lake = next((w for w in W if w['name'] == 'Durgam Cheruvu'), W[0] if W else None)
+    if lake: say(abs(lake['y'] - hj['lakeY']) < 1e-6, 'lake level', f"{hj['lakeY']} m ({560 + hj['lakeY']:.1f} m above sea level), {len(W)} water bodies")
     B = js('bumps'); m = [min(float(ln[at[j]].distance(Point(b[:2]))) for j in tr.query_nearest(Point(b[:2]))) for b in B]; say(len(B) > 0 and max(m, default=9) < .1, 'speed breakers', f'{len(B)}, farthest from a centre line {max(m, default=9):.2f} m')
 
 def ride(part=None):

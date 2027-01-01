@@ -1,0 +1,3814 @@
+{
+  "id": "jubilee-checkpost",
+  "iouGate": false,
+  "iouGate_reason": "OSM-only research dossier covering the metro station, a 4-arm road junction, and surrounding mapped building outlines; heights and floors are absent from OSM and must not be estimated",
+  "sourcePolicy": "OpenStreetMap only (data © OpenStreetMap contributors, ODbL; queried via Overpass on 2026-12-29 across 17.4245..17.4320, 78.4085..78.4185). No heights, floors, bays, colours or facades were estimated.",
+  "coordNote": "Local metres (x east, z south) relative to project origin LAT0=17.4380, LON0=78.3830 with MX=106212, MZ=110668 (same formula as tools/accuracy.mjs). Note: this site lies ~3.2–3.6 km east and ~1.0–1.3 km south of the origin, outside the current 78.362–78.404 play box.",
+  "osm": [
+    "way/635428043",
+    "node/6777782858",
+    "node/6777782857",
+    "node/2422173139",
+    "way/611277269",
+    "way/687489421",
+    "way/687489425",
+    "way/722502341",
+    "node/3178328694",
+    "node/3146873008",
+    "node/3167945963",
+    "node/3178328693",
+    "way/356234320",
+    "way/356234182",
+    "way/356234515",
+    "way/356233946",
+    "way/356234130",
+    "way/356234372",
+    "way/356233720",
+    "way/356233803",
+    "way/356234050",
+    "way/356234522",
+    "way/358470757",
+    "way/356234232",
+    "way/356234536",
+    "way/356234412",
+    "way/358470748",
+    "way/356233926",
+    "way/356245703",
+    "way/356234404",
+    "way/250951951",
+    "way/364851785",
+    "way/356233761",
+    "way/356233637",
+    "way/1059327342",
+    "way/356234483",
+    "way/356234065",
+    "way/356233996",
+    "way/356233874",
+    "way/356234290",
+    "way/356234240",
+    "way/356234423",
+    "way/356233836",
+    "way/356233817",
+    "way/356234481",
+    "way/356234385",
+    "way/356233712",
+    "way/358470763",
+    "way/356234048",
+    "way/356234063",
+    "way/356233759",
+    "way/358470704",
+    "way/1059327345",
+    "way/356234318",
+    "way/356234460",
+    "way/1059327346",
+    "way/356234292",
+    "way/359812184"
+  ],
+  "parts": [
+    {
+      "name": "Jubilee Hills Checkpost metro station box",
+      "osm": "way/635428043",
+      "local": [
+        [
+          3194.1,
+          1026.6
+        ],
+        [
+          3291.3,
+          1121.7
+        ],
+        [
+          3306.7,
+          1106.1
+        ],
+        [
+          3209.5,
+          1011
+        ]
+      ],
+      "centre": [
+        3250.4,
+        1066.3
+      ],
+      "area_m2": 2981,
+      "edges_m": [
+        136,
+        21.9,
+        136,
+        21.9
+      ],
+      "osmTags": {
+        "building": "yes",
+        "layer": "1"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/635428043",
+      "latLonCorners": [
+        [
+          17.428724,
+          78.413073
+        ],
+        [
+          17.427864,
+          78.413988
+        ],
+        [
+          17.428005,
+          78.414133
+        ],
+        [
+          17.428865,
+          78.413218
+        ]
+      ],
+      "length_m": 136,
+      "width_m": 21.9,
+      "bearing_deg": 134.4,
+      "osmNodes": [
+        {
+          "osm": "node/6777782858",
+          "role": "station",
+          "source": "https://www.openstreetmap.org/node/6777782858"
+        },
+        {
+          "osm": "node/6777782857",
+          "role": "stop_position (NE track)",
+          "source": "https://www.openstreetmap.org/node/6777782857"
+        },
+        {
+          "osm": "node/2422173139",
+          "role": "stop_position (SW track)",
+          "source": "https://www.openstreetmap.org/node/2422173139"
+        }
+      ]
+    },
+    {
+      "name": "building (HDFC Bank)",
+      "osm": "way/356234320",
+      "local": [
+        [
+          3221.6,
+          1066.3
+        ],
+        [
+          3236.2,
+          1079.9
+        ],
+        [
+          3225.7,
+          1091
+        ],
+        [
+          3211.1,
+          1077.4
+        ]
+      ],
+      "centre": [
+        3223.7,
+        1078.7
+      ],
+      "area_m2": 305,
+      "edges_m": [
+        20,
+        15.3,
+        20,
+        15.3
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234320",
+      "poisInside": [
+        {
+          "osm": "node/6241052755",
+          "name": "HDFC Bank",
+          "kind": "amenity=atm",
+          "source": "https://www.openstreetmap.org/node/6241052755"
+        }
+      ]
+    },
+    {
+      "name": "building (Inspire Infosol Pvt. Ltd.)",
+      "osm": "way/356234182",
+      "local": [
+        [
+          3447.1,
+          1206.9
+        ],
+        [
+          3458.6,
+          1218.2
+        ],
+        [
+          3438.6,
+          1238.4
+        ],
+        [
+          3427,
+          1227.1
+        ]
+      ],
+      "centre": [
+        3442.8,
+        1222.7
+      ],
+      "area_m2": 460,
+      "edges_m": [
+        16.1,
+        28.4,
+        16.2,
+        28.5
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234182",
+      "poisInside": [
+        {
+          "osm": "node/2626674688",
+          "name": "Inspire Infosol Pvt. Ltd.",
+          "kind": "named node",
+          "source": "https://www.openstreetmap.org/node/2626674688"
+        }
+      ]
+    },
+    {
+      "name": "building (Reliance Trends / cult.fit)",
+      "osm": "way/356234515",
+      "local": [
+        [
+          3394.2,
+          1244.6
+        ],
+        [
+          3410.3,
+          1261
+        ],
+        [
+          3398.2,
+          1272.7
+        ],
+        [
+          3382.2,
+          1256.3
+        ]
+      ],
+      "centre": [
+        3396.2,
+        1258.7
+      ],
+      "area_m2": 385,
+      "edges_m": [
+        23,
+        16.8,
+        22.9,
+        16.8
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234515",
+      "poisInside": [
+        {
+          "osm": "node/3159028265",
+          "name": "Reliance Trends",
+          "kind": "shop=clothes",
+          "source": "https://www.openstreetmap.org/node/3159028265"
+        },
+        {
+          "osm": "node/7113998286",
+          "name": "cult.fit",
+          "kind": "leisure=fitness_centre",
+          "source": "https://www.openstreetmap.org/node/7113998286"
+        }
+      ]
+    },
+    {
+      "name": "building (HDFC Bank)",
+      "osm": "way/356233946",
+      "local": [
+        [
+          3187.3,
+          1036.7
+        ],
+        [
+          3206.6,
+          1050.5
+        ],
+        [
+          3196.8,
+          1064.2
+        ],
+        [
+          3177.4,
+          1050.4
+        ]
+      ],
+      "centre": [
+        3192,
+        1050.4
+      ],
+      "area_m2": 401,
+      "edges_m": [
+        23.7,
+        16.8,
+        23.8,
+        16.9
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233946",
+      "poisInside": [
+        {
+          "osm": "node/6241052084",
+          "name": "HDFC Bank",
+          "kind": "amenity=bank",
+          "source": "https://www.openstreetmap.org/node/6241052084"
+        }
+      ]
+    },
+    {
+      "name": "building (Andhra Bank)",
+      "osm": "way/356234130",
+      "local": [
+        [
+          3476.6,
+          1201.2
+        ],
+        [
+          3462.7,
+          1189.4
+        ],
+        [
+          3480.7,
+          1168.5
+        ],
+        [
+          3494.6,
+          1180.3
+        ]
+      ],
+      "centre": [
+        3478.7,
+        1184.9
+      ],
+      "area_m2": 503,
+      "edges_m": [
+        18.2,
+        27.6,
+        18.2,
+        27.6
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234130",
+      "poisInside": [
+        {
+          "osm": "node/6263414585",
+          "name": "Andhra Bank",
+          "kind": "amenity=bank",
+          "source": "https://www.openstreetmap.org/node/6263414585"
+        }
+      ]
+    },
+    {
+      "name": "Bharat petroleum",
+      "osm": "way/356234372",
+      "local": [
+        [
+          3385.4,
+          1275.2
+        ],
+        [
+          3400.5,
+          1292.8
+        ],
+        [
+          3376.4,
+          1323.4
+        ],
+        [
+          3358.5,
+          1298.1
+        ]
+      ],
+      "centre": [
+        3380.2,
+        1297.4
+      ],
+      "area_m2": 988,
+      "edges_m": [
+        23.2,
+        39,
+        31,
+        35.3
+      ],
+      "osmTags": {
+        "amenity": "fuel",
+        "brand": "Bharat Petroleum",
+        "brand:wikidata": "Q854826",
+        "building": "yes",
+        "check_date": "2024-03-29",
+        "name": "Bharat petroleum",
+        "operator": "Bharat Petroleum"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234372"
+    },
+    {
+      "name": "building (Sachdev sports)",
+      "osm": "way/356233720",
+      "local": [
+        [
+          3169.5,
+          1019
+        ],
+        [
+          3185.3,
+          1031.9
+        ],
+        [
+          3173.7,
+          1045.9
+        ],
+        [
+          3157.9,
+          1033
+        ]
+      ],
+      "centre": [
+        3171.6,
+        1032.5
+      ],
+      "area_m2": 371,
+      "edges_m": [
+        20.4,
+        18.2,
+        20.4,
+        18.2
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233720",
+      "poisInside": [
+        {
+          "osm": "node/7113998089",
+          "name": "Sachdev sports",
+          "kind": "shop=sports",
+          "source": "https://www.openstreetmap.org/node/7113998089"
+        }
+      ]
+    },
+    {
+      "name": "building (Bank of Baroda)",
+      "osm": "way/356233803",
+      "local": [
+        [
+          3246.8,
+          964
+        ],
+        [
+          3260.5,
+          953.9
+        ],
+        [
+          3268.8,
+          965
+        ],
+        [
+          3255,
+          975.1
+        ]
+      ],
+      "centre": [
+        3257.8,
+        964.5
+      ],
+      "area_m2": 236,
+      "edges_m": [
+        17,
+        13.9,
+        17.1,
+        13.8
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233803",
+      "poisInside": [
+        {
+          "osm": "node/13531380469",
+          "name": "Bank of Baroda",
+          "kind": "amenity=bank",
+          "source": "https://www.openstreetmap.org/node/13531380469"
+        }
+      ]
+    },
+    {
+      "name": "building (ICICI Bank)",
+      "osm": "way/356234050",
+      "local": [
+        [
+          3356.5,
+          1211.5
+        ],
+        [
+          3367.5,
+          1222.8
+        ],
+        [
+          3351.3,
+          1238.4
+        ],
+        [
+          3340.3,
+          1227.1
+        ]
+      ],
+      "centre": [
+        3353.9,
+        1225
+      ],
+      "area_m2": 355,
+      "edges_m": [
+        15.8,
+        22.5,
+        15.8,
+        22.5
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234050",
+      "poisInside": [
+        {
+          "osm": "node/7113998088",
+          "name": "ICICI Bank",
+          "kind": "amenity=bank",
+          "source": "https://www.openstreetmap.org/node/7113998088"
+        }
+      ]
+    },
+    {
+      "name": "building (State Bank of India)",
+      "osm": "way/356234522",
+      "local": [
+        [
+          3457.8,
+          1136.6
+        ],
+        [
+          3467.6,
+          1146.6
+        ],
+        [
+          3450.7,
+          1163.1
+        ],
+        [
+          3440.9,
+          1153.1
+        ]
+      ],
+      "centre": [
+        3454.2,
+        1149.8
+      ],
+      "area_m2": 331,
+      "edges_m": [
+        14,
+        23.6,
+        14,
+        23.6
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234522",
+      "poisInside": [
+        {
+          "osm": "node/13531380468",
+          "name": "State Bank of India",
+          "kind": "amenity=bank",
+          "source": "https://www.openstreetmap.org/node/13531380468"
+        }
+      ]
+    },
+    {
+      "name": "building (Ten 10TV)",
+      "osm": "way/358470757",
+      "local": [
+        [
+          3306.2,
+          1152.9
+        ],
+        [
+          3321.8,
+          1168.2
+        ],
+        [
+          3302.2,
+          1187.9
+        ],
+        [
+          3286.6,
+          1172.6
+        ]
+      ],
+      "centre": [
+        3304.2,
+        1170.4
+      ],
+      "area_m2": 607,
+      "edges_m": [
+        21.9,
+        27.8,
+        21.9,
+        27.8
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/358470757",
+      "poisInside": [
+        {
+          "osm": "node/11770988848",
+          "name": "Ten 10TV",
+          "kind": "amenity=studio",
+          "source": "https://www.openstreetmap.org/node/11770988848"
+        }
+      ]
+    },
+    {
+      "name": "building (Kotak Mahindra Bank)",
+      "osm": "way/356234232",
+      "local": [
+        [
+          3185.7,
+          956.3
+        ],
+        [
+          3197.2,
+          967.3
+        ],
+        [
+          3186.4,
+          978.6
+        ],
+        [
+          3174.8,
+          967.7
+        ]
+      ],
+      "centre": [
+        3186,
+        967.5
+      ],
+      "area_m2": 250,
+      "edges_m": [
+        15.9,
+        15.6,
+        15.9,
+        15.8
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234232",
+      "poisInside": [
+        {
+          "osm": "node/11770988847",
+          "name": "Kotak Mahindra Bank",
+          "kind": "amenity=bank",
+          "source": "https://www.openstreetmap.org/node/11770988847"
+        }
+      ]
+    },
+    {
+      "name": "building (Reebok)",
+      "osm": "way/356234536",
+      "local": [
+        [
+          3362.1,
+          1113
+        ],
+        [
+          3375.3,
+          1125.7
+        ],
+        [
+          3351.8,
+          1149.9
+        ],
+        [
+          3339.4,
+          1138
+        ],
+        [
+          3351.3,
+          1125.8
+        ],
+        [
+          3350.4,
+          1125
+        ]
+      ],
+      "centre": [
+        3355.1,
+        1129.6
+      ],
+      "area_m2": 599,
+      "edges_m": [
+        18.3,
+        33.7,
+        17.2,
+        17,
+        1.2,
+        16.8
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234536",
+      "poisInside": [
+        {
+          "osm": "node/817353817",
+          "name": "Reebok",
+          "kind": "shop=clothes",
+          "source": "https://www.openstreetmap.org/node/817353817"
+        }
+      ]
+    },
+    {
+      "name": "building (Urban Primary Health Centre, Jubilee Hills)",
+      "osm": "way/356234412",
+      "local": [
+        [
+          3169.8,
+          941.3
+        ],
+        [
+          3182.2,
+          953.1
+        ],
+        [
+          3172,
+          963.8
+        ],
+        [
+          3159.6,
+          952
+        ]
+      ],
+      "centre": [
+        3170.9,
+        952.5
+      ],
+      "area_m2": 253,
+      "edges_m": [
+        17.1,
+        14.8,
+        17.1,
+        14.8
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234412",
+      "poisInside": [
+        {
+          "osm": "node/10989320886",
+          "name": "Urban Primary Health Centre, Jubilee Hills",
+          "kind": "amenity=clinic",
+          "source": "https://www.openstreetmap.org/node/10989320886"
+        }
+      ]
+    },
+    {
+      "name": "building (MAA E.N.T. Hospitals)",
+      "osm": "way/358470748",
+      "local": [
+        [
+          3325.8,
+          1173.2
+        ],
+        [
+          3339,
+          1186.7
+        ],
+        [
+          3325.8,
+          1199.3
+        ],
+        [
+          3312.7,
+          1185.9
+        ]
+      ],
+      "centre": [
+        3325.8,
+        1186.3
+      ],
+      "area_m2": 343,
+      "edges_m": [
+        18.9,
+        18.2,
+        18.7,
+        18.2
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/358470748",
+      "poisInside": [
+        {
+          "osm": "node/8760246825",
+          "name": "MAA E.N.T. Hospitals",
+          "kind": "amenity=hospital",
+          "source": "https://www.openstreetmap.org/node/8760246825"
+        }
+      ]
+    },
+    {
+      "name": "Beyond Coffee",
+      "osm": "way/356233926",
+      "local": [
+        [
+          3156.2,
+          915.2
+        ],
+        [
+          3167.6,
+          926
+        ],
+        [
+          3153.2,
+          941.1
+        ],
+        [
+          3141.8,
+          930.3
+        ]
+      ],
+      "centre": [
+        3154.7,
+        928.2
+      ],
+      "area_m2": 328,
+      "edges_m": [
+        15.7,
+        20.9,
+        15.7,
+        20.9
+      ],
+      "osmTags": {
+        "amenity": "cafe",
+        "building": "yes",
+        "internet_access": "wlan",
+        "name": "Beyond Coffee"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233926"
+    },
+    {
+      "name": "building (State Bank of India)",
+      "osm": "way/356245703",
+      "local": [
+        [
+          3625,
+          1247.2
+        ],
+        [
+          3691.6,
+          1267.6
+        ],
+        [
+          3687.8,
+          1280.1
+        ],
+        [
+          3621.1,
+          1259.7
+        ]
+      ],
+      "centre": [
+        3656.4,
+        1263.7
+      ],
+      "area_m2": 912,
+      "edges_m": [
+        69.7,
+        13.1,
+        69.7,
+        13.1
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356245703",
+      "poisInside": [
+        {
+          "osm": "node/6263387687",
+          "name": "State Bank of India",
+          "kind": "amenity=bank",
+          "source": "https://www.openstreetmap.org/node/6263387687"
+        }
+      ]
+    },
+    {
+      "name": "Chiranjeevi Blood Bank",
+      "osm": "way/356234404",
+      "local": [
+        [
+          3549.6,
+          1065.4
+        ],
+        [
+          3574.4,
+          1089.3
+        ],
+        [
+          3565,
+          1099
+        ],
+        [
+          3540.1,
+          1075.1
+        ]
+      ],
+      "centre": [
+        3557.3,
+        1082.2
+      ],
+      "area_m2": 467,
+      "edges_m": [
+        34.4,
+        13.5,
+        34.5,
+        13.6
+      ],
+      "osmTags": {
+        "addr:district": "Hyderabad",
+        "addr:full": "Road No.1, Jubliee Hills checkpost",
+        "addr:place": "Jubilee Hills",
+        "addr:postcode": "500033",
+        "addr:state": "Telangana",
+        "building": "yes",
+        "contact:mobile": "09849691315; 09849756785",
+        "email": "admin.ccfonline@gmail.com",
+        "healthcare": "blood_bank",
+        "name": "Chiranjeevi Blood Bank",
+        "opening_hours": "24/7",
+        "operator": "Charity",
+        "phone": "04023555005; 04023554849",
+        "source": "OpenGovernmentData"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234404"
+    },
+    {
+      "name": "Jubilee Hills International Centre",
+      "osm": "way/250951951",
+      "local": [
+        [
+          3313.3,
+          851.3
+        ],
+        [
+          3306.8,
+          867.6
+        ],
+        [
+          3299.3,
+          885.6
+        ],
+        [
+          3290.3,
+          903.5
+        ],
+        [
+          3274.3,
+          937.3
+        ],
+        [
+          3271,
+          937.5
+        ],
+        [
+          3425.9,
+          1083.1
+        ],
+        [
+          3491.8,
+          1016.3
+        ],
+        [
+          3481.4,
+          959.3
+        ],
+        [
+          3472,
+          954.9
+        ],
+        [
+          3468.1,
+          937.2
+        ],
+        [
+          3479.1,
+          924
+        ],
+        [
+          3468.8,
+          904.8
+        ],
+        [
+          3449.7,
+          897.1
+        ],
+        [
+          3458.1,
+          880.3
+        ],
+        [
+          3440.5,
+          867
+        ],
+        [
+          3427.8,
+          862
+        ],
+        [
+          3387.9,
+          844.9
+        ],
+        [
+          3342,
+          848
+        ],
+        [
+          3323.8,
+          849.5
+        ]
+      ],
+      "centre": [
+        3393.6,
+        910.6
+      ],
+      "area_m2": 32118,
+      "edges_m": [
+        17.5,
+        19.5,
+        20,
+        37.4,
+        3.3,
+        212.6,
+        93.8,
+        57.9,
+        10.4,
+        18.1,
+        17.2,
+        21.8,
+        20.6,
+        18.8,
+        22.1,
+        13.6,
+        43.4,
+        46,
+        18.3,
+        10.7
+      ],
+      "osmTags": {
+        "alt_name": "Jubilee Hills Club",
+        "building": "yes",
+        "club": "yes",
+        "landuse": "club",
+        "name": "Jubilee Hills International Centre"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/250951951"
+    },
+    {
+      "name": "TV5 Office",
+      "osm": "way/364851785",
+      "local": [
+        [
+          3657,
+          1078.3
+        ],
+        [
+          3640.1,
+          1097.8
+        ],
+        [
+          3680.3,
+          1114.8
+        ],
+        [
+          3694.3,
+          1098.4
+        ]
+      ],
+      "centre": [
+        3667.9,
+        1097.3
+      ],
+      "area_m2": 982,
+      "edges_m": [
+        25.8,
+        43.6,
+        21.6,
+        42.4
+      ],
+      "osmTags": {
+        "building": "commercial",
+        "name": "TV5 Office"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/364851785"
+    },
+    {
+      "name": "unnamed building (SW side of Road No 36)",
+      "osm": "way/356233761",
+      "local": [
+        [
+          3237.8,
+          1083.8
+        ],
+        [
+          3253.1,
+          1098
+        ],
+        [
+          3242.4,
+          1109.3
+        ],
+        [
+          3227.1,
+          1095.1
+        ]
+      ],
+      "centre": [
+        3240.1,
+        1096.6
+      ],
+      "area_m2": 325,
+      "edges_m": [
+        20.9,
+        15.6,
+        20.9,
+        15.6
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233761"
+    },
+    {
+      "name": "unnamed building (NE side of Road No 36)",
+      "osm": "way/356233637",
+      "local": [
+        [
+          3271.4,
+          1021.1
+        ],
+        [
+          3312.3,
+          1062
+        ],
+        [
+          3291.9,
+          1082.2
+        ],
+        [
+          3251,
+          1041.3
+        ]
+      ],
+      "centre": [
+        3281.7,
+        1051.7
+      ],
+      "area_m2": 1661,
+      "edges_m": [
+        57.8,
+        28.7,
+        57.8,
+        28.7
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233637"
+    },
+    {
+      "name": "unnamed building (NE side of Road No 36)",
+      "osm": "way/1059327342",
+      "local": [
+        [
+          3269.6,
+          1018.3
+        ],
+        [
+          3249.2,
+          1040.6
+        ],
+        [
+          3234.9,
+          1027.7
+        ],
+        [
+          3255.4,
+          1005.4
+        ]
+      ],
+      "centre": [
+        3252.3,
+        1023
+      ],
+      "area_m2": 582,
+      "edges_m": [
+        30.2,
+        19.3,
+        30.3,
+        19.2
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1059327342"
+    },
+    {
+      "name": "unnamed building (SW side of Road No 36)",
+      "osm": "way/356234483",
+      "local": [
+        [
+          3225,
+          1097.9
+        ],
+        [
+          3239.6,
+          1111.4
+        ],
+        [
+          3233.1,
+          1118.3
+        ],
+        [
+          3218.6,
+          1104.7
+        ]
+      ],
+      "centre": [
+        3229.1,
+        1108.1
+      ],
+      "area_m2": 187,
+      "edges_m": [
+        19.9,
+        9.5,
+        19.9,
+        9.3
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234483"
+    },
+    {
+      "name": "unnamed building (SW side of Road No 36)",
+      "osm": "way/356234065",
+      "local": [
+        [
+          3208.2,
+          1082.9
+        ],
+        [
+          3221.7,
+          1095.4
+        ],
+        [
+          3214.1,
+          1103.4
+        ],
+        [
+          3200.7,
+          1090.9
+        ]
+      ],
+      "centre": [
+        3211.2,
+        1093.2
+      ],
+      "area_m2": 202,
+      "edges_m": [
+        18.4,
+        11,
+        18.3,
+        11
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234065"
+    },
+    {
+      "name": "unnamed building (SW side of Road No 36)",
+      "osm": "way/356233996",
+      "local": [
+        [
+          3253.1,
+          1101.7
+        ],
+        [
+          3267.1,
+          1114.8
+        ],
+        [
+          3247.2,
+          1135.9
+        ],
+        [
+          3233.1,
+          1122.8
+        ]
+      ],
+      "centre": [
+        3250.1,
+        1118.8
+      ],
+      "area_m2": 558,
+      "edges_m": [
+        19.2,
+        29,
+        19.2,
+        29.1
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233996"
+    },
+    {
+      "name": "unnamed building (NE side of Road No 36)",
+      "osm": "way/356233874",
+      "local": [
+        [
+          3317.2,
+          1066.1
+        ],
+        [
+          3329,
+          1077.3
+        ],
+        [
+          3305.6,
+          1101.5
+        ],
+        [
+          3293.9,
+          1090.3
+        ]
+      ],
+      "centre": [
+        3311.4,
+        1083.8
+      ],
+      "area_m2": 546,
+      "edges_m": [
+        16.3,
+        33.7,
+        16.2,
+        33.6
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233874"
+    },
+    {
+      "name": "unnamed building (NW of Checkpost junction)",
+      "osm": "way/356234290",
+      "local": [
+        [
+          3440.2,
+          1184.2
+        ],
+        [
+          3451.5,
+          1195
+        ],
+        [
+          3437.6,
+          1209.2
+        ],
+        [
+          3426.4,
+          1198.3
+        ]
+      ],
+      "centre": [
+        3438.9,
+        1196.7
+      ],
+      "area_m2": 309,
+      "edges_m": [
+        15.6,
+        19.9,
+        15.6,
+        19.7
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234290"
+    },
+    {
+      "name": "unnamed building (SW side of Road No 36)",
+      "osm": "way/356234240",
+      "local": [
+        [
+          3272.2,
+          1119.5
+        ],
+        [
+          3286.3,
+          1132.7
+        ],
+        [
+          3266,
+          1154.3
+        ],
+        [
+          3251.8,
+          1141.1
+        ]
+      ],
+      "centre": [
+        3269.1,
+        1136.9
+      ],
+      "area_m2": 574,
+      "edges_m": [
+        19.3,
+        29.6,
+        19.4,
+        29.7
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234240"
+    },
+    {
+      "name": "unnamed building (NE side of Road No 36)",
+      "osm": "way/356234423",
+      "local": [
+        [
+          3214.3,
+          982.9
+        ],
+        [
+          3233.4,
+          1006
+        ],
+        [
+          3218.8,
+          1017.9
+        ],
+        [
+          3199.7,
+          994.8
+        ]
+      ],
+      "centre": [
+        3216.6,
+        1000.4
+      ],
+      "area_m2": 565,
+      "edges_m": [
+        30,
+        18.8,
+        30,
+        18.8
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234423"
+    },
+    {
+      "name": "unnamed building (NW of Checkpost junction)",
+      "osm": "way/356233836",
+      "local": [
+        [
+          3410.8,
+          1185.6
+        ],
+        [
+          3421.5,
+          1196.5
+        ],
+        [
+          3410.8,
+          1206.8
+        ],
+        [
+          3400.1,
+          1195.9
+        ]
+      ],
+      "centre": [
+        3410.8,
+        1196.2
+      ],
+      "area_m2": 227,
+      "edges_m": [
+        15.3,
+        14.9,
+        15.3,
+        14.9
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233836"
+    },
+    {
+      "name": "unnamed building (NW of Checkpost junction)",
+      "osm": "way/356233817",
+      "local": [
+        [
+          3374.9,
+          1228.9
+        ],
+        [
+          3386.6,
+          1240.8
+        ],
+        [
+          3368.9,
+          1257.9
+        ],
+        [
+          3357.3,
+          1245.9
+        ]
+      ],
+      "centre": [
+        3371.9,
+        1243.4
+      ],
+      "area_m2": 410,
+      "edges_m": [
+        16.7,
+        24.6,
+        16.7,
+        24.5
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233817"
+    },
+    {
+      "name": "unnamed building (NE side of Road No 36)",
+      "osm": "way/356234481",
+      "local": [
+        [
+          3327.2,
+          1090.9
+        ],
+        [
+          3335.5,
+          1100.5
+        ],
+        [
+          3320.5,
+          1113.3
+        ],
+        [
+          3312.2,
+          1103.6
+        ]
+      ],
+      "centre": [
+        3323.9,
+        1102.1
+      ],
+      "area_m2": 251,
+      "edges_m": [
+        12.7,
+        19.7,
+        12.8,
+        19.7
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234481"
+    },
+    {
+      "name": "unnamed building (NW of Checkpost junction)",
+      "osm": "way/356234385",
+      "local": [
+        [
+          3441.5,
+          1161
+        ],
+        [
+          3450.1,
+          1169.7
+        ],
+        [
+          3436.9,
+          1182.5
+        ],
+        [
+          3428.3,
+          1173.7
+        ]
+      ],
+      "centre": [
+        3439.2,
+        1171.7
+      ],
+      "area_m2": 225,
+      "edges_m": [
+        12.2,
+        18.4,
+        12.3,
+        18.3
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234385"
+    },
+    {
+      "name": "unnamed building (SW side of Road No 36)",
+      "osm": "way/356233712",
+      "local": [
+        [
+          3290.2,
+          1133.6
+        ],
+        [
+          3306.9,
+          1149.2
+        ],
+        [
+          3294.8,
+          1162.1
+        ],
+        [
+          3278,
+          1146.4
+        ]
+      ],
+      "centre": [
+        3292.5,
+        1147.8
+      ],
+      "area_m2": 405,
+      "edges_m": [
+        22.9,
+        17.7,
+        23,
+        17.7
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233712"
+    },
+    {
+      "name": "unnamed building (SW of Checkpost junction)",
+      "osm": "way/358470763",
+      "local": [
+        [
+          3349.7,
+          1290.8
+        ],
+        [
+          3371.3,
+          1271.9
+        ],
+        [
+          3377.3,
+          1278.7
+        ],
+        [
+          3355.7,
+          1297.6
+        ]
+      ],
+      "centre": [
+        3363.5,
+        1284.8
+      ],
+      "area_m2": 260,
+      "edges_m": [
+        28.7,
+        9.1,
+        28.7,
+        9.1
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/358470763"
+    },
+    {
+      "name": "unnamed building (NE of Checkpost junction)",
+      "osm": "way/356234048",
+      "local": [
+        [
+          3468.6,
+          1153.4
+        ],
+        [
+          3479.3,
+          1162.6
+        ],
+        [
+          3466.1,
+          1178
+        ],
+        [
+          3455.3,
+          1168.8
+        ]
+      ],
+      "centre": [
+        3467.3,
+        1165.7
+      ],
+      "area_m2": 287,
+      "edges_m": [
+        14.1,
+        20.3,
+        14.2,
+        20.3
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234048"
+    },
+    {
+      "name": "unnamed building (NW of Checkpost junction)",
+      "osm": "way/356234063",
+      "local": [
+        [
+          3402.6,
+          1163.9
+        ],
+        [
+          3411.8,
+          1173.2
+        ],
+        [
+          3395.7,
+          1188.8
+        ],
+        [
+          3386.6,
+          1179.4
+        ]
+      ],
+      "centre": [
+        3399.2,
+        1176.3
+      ],
+      "area_m2": 292,
+      "edges_m": [
+        13.1,
+        22.4,
+        13.1,
+        22.3
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234063"
+    },
+    {
+      "name": "unnamed building (NE side of Road No 36)",
+      "osm": "way/356233759",
+      "local": [
+        [
+          3338.6,
+          1107.7
+        ],
+        [
+          3346.1,
+          1115.4
+        ],
+        [
+          3333.6,
+          1127.3
+        ],
+        [
+          3326.2,
+          1119.6
+        ]
+      ],
+      "centre": [
+        3336.1,
+        1117.5
+      ],
+      "area_m2": 185,
+      "edges_m": [
+        10.7,
+        17.3,
+        10.7,
+        17.2
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356233759"
+    },
+    {
+      "name": "unnamed building (SW of Checkpost junction)",
+      "osm": "way/358470704",
+      "local": [
+        [
+          3338.8,
+          1273.4
+        ],
+        [
+          3356.6,
+          1258.7
+        ],
+        [
+          3364.9,
+          1268.6
+        ],
+        [
+          3347.1,
+          1283.3
+        ]
+      ],
+      "centre": [
+        3351.8,
+        1271
+      ],
+      "area_m2": 298,
+      "edges_m": [
+        23.1,
+        12.9,
+        23.1,
+        12.9
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/358470704"
+    },
+    {
+      "name": "unnamed building (NE of Checkpost junction)",
+      "osm": "way/1059327345",
+      "local": [
+        [
+          3550.2,
+          1216.6
+        ],
+        [
+          3546.4,
+          1242.1
+        ],
+        [
+          3561,
+          1243.1
+        ],
+        [
+          3564.4,
+          1218.4
+        ]
+      ],
+      "centre": [
+        3555.5,
+        1230
+      ],
+      "area_m2": 366,
+      "edges_m": [
+        25.8,
+        14.6,
+        24.9,
+        14.3
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1059327345"
+    },
+    {
+      "name": "unnamed building (NW of Checkpost junction)",
+      "osm": "way/356234318",
+      "local": [
+        [
+          3391,
+          1147.8
+        ],
+        [
+          3402.3,
+          1159.3
+        ],
+        [
+          3383.6,
+          1177.4
+        ],
+        [
+          3372.3,
+          1165.9
+        ]
+      ],
+      "centre": [
+        3387.3,
+        1162.6
+      ],
+      "area_m2": 420,
+      "edges_m": [
+        16.1,
+        26,
+        16.1,
+        26
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234318"
+    },
+    {
+      "name": "unnamed building (SW side of Road No 36)",
+      "osm": "way/356234460",
+      "local": [
+        [
+          3144.7,
+          995.1
+        ],
+        [
+          3164.7,
+          1011.3
+        ],
+        [
+          3150.7,
+          1028.4
+        ],
+        [
+          3130.7,
+          1012.2
+        ]
+      ],
+      "centre": [
+        3147.7,
+        1011.8
+      ],
+      "area_m2": 569,
+      "edges_m": [
+        25.7,
+        22.1,
+        25.7,
+        22.1
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234460"
+    },
+    {
+      "name": "unnamed building (NE of Checkpost junction)",
+      "osm": "way/1059327346",
+      "local": [
+        [
+          3565.7,
+          1225.5
+        ],
+        [
+          3583.4,
+          1226.2
+        ],
+        [
+          3582.7,
+          1244.2
+        ],
+        [
+          3565,
+          1243.6
+        ]
+      ],
+      "centre": [
+        3574.2,
+        1234.9
+      ],
+      "area_m2": 320,
+      "edges_m": [
+        17.7,
+        18,
+        17.7,
+        18.1
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1059327346"
+    },
+    {
+      "name": "unnamed building (NW of Checkpost junction)",
+      "osm": "way/356234292",
+      "local": [
+        [
+          3340,
+          1188.8
+        ],
+        [
+          3355.9,
+          1205
+        ],
+        [
+          3334.9,
+          1225.3
+        ],
+        [
+          3319,
+          1209.1
+        ]
+      ],
+      "centre": [
+        3337.4,
+        1207.1
+      ],
+      "area_m2": 663,
+      "edges_m": [
+        22.7,
+        29.2,
+        22.7,
+        29.2
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/356234292"
+    },
+    {
+      "name": "unnamed building (NE side of Road No 36)",
+      "osm": "way/359812184",
+      "local": [
+        [
+          3354.3,
+          1149.3
+        ],
+        [
+          3373.7,
+          1129.1
+        ],
+        [
+          3389.8,
+          1144.5
+        ],
+        [
+          3370.4,
+          1164.6
+        ]
+      ],
+      "centre": [
+        3372,
+        1146.9
+      ],
+      "area_m2": 622,
+      "edges_m": [
+        28,
+        22.3,
+        27.9,
+        22.2
+      ],
+      "osmTags": {
+        "building": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/359812184"
+    }
+  ],
+  "facts": [
+    {
+      "what": "metro station outline length",
+      "value": 136,
+      "unit": "m",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/635428043"
+    },
+    {
+      "what": "metro station outline width",
+      "value": 21.9,
+      "unit": "m",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/635428043"
+    },
+    {
+      "what": "metro station outline area",
+      "value": 2981,
+      "unit": "m2",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/635428043"
+    },
+    {
+      "what": "metro station long axis bearing (NW to SE)",
+      "value": 134.4,
+      "unit": "deg",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/635428043"
+    },
+    {
+      "what": "metro station axis endpoints (NW mid to SE mid)",
+      "value": [
+        [
+          3201.8,
+          1018.8
+        ],
+        [
+          3299,
+          1113.9
+        ]
+      ],
+      "unit": "local m",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/635428043"
+    },
+    {
+      "what": "metro station layer tag",
+      "value": 1,
+      "unit": "osm layer",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/635428043 and https://www.openstreetmap.org/node/6777782858"
+    },
+    {
+      "what": "metro station platforms",
+      "value": 2,
+      "unit": "count",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/6777782858"
+    },
+    {
+      "what": "metro station official OSM names",
+      "value": {
+        "en": "Jubilee Hills Checkpost",
+        "te": "జూబ్లీ హిల్స్ చెక్‌పోస్ట్",
+        "ml": "ജൂബിലി ഹിൽസ് ചെക്ക്പോസ്റ്റ്",
+        "fa": "ایست بازرسی جوبیلی هیلز"
+      },
+      "unit": "text",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/6777782858"
+    },
+    {
+      "what": "metro station tags (lit, shelter, wheelchair, wikidata)",
+      "value": {
+        "lit": "yes",
+        "shelter": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q64038090",
+        "network": "Hyderabad Metro",
+        "operator": "Hyderabad Metro Rail Limited"
+      },
+      "unit": "tags",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/6777782858"
+    },
+    {
+      "what": "metro viaduct bridge and layer tags",
+      "value": {
+        "bridge": "yes",
+        "layer": 2,
+        "railway": "subway",
+        "subway": "yes"
+      },
+      "unit": "tags",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/611277269, https://www.openstreetmap.org/way/687489421, https://www.openstreetmap.org/way/687489425"
+    },
+    {
+      "what": "metro tracks centreline spacing near station",
+      "value": 3.7,
+      "unit": "m",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/611277269, https://www.openstreetmap.org/way/687489421, https://www.openstreetmap.org/way/687489425"
+    },
+    {
+      "what": "metro crossover NW of station (length, gauge, electrification)",
+      "value": {
+        "length_m": 49.1,
+        "gauge_mm": 1435,
+        "electrified": "contact_line",
+        "voltage_v": 25000,
+        "frequency_hz": 50,
+        "fromLocal": [
+          3191.4,
+          1007.4
+        ],
+        "toLocal": [
+          3154.6,
+          974.9
+        ]
+      },
+      "unit": "mixed",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/722502341"
+    },
+    {
+      "what": "OSM tag discrepancy on metro electrification",
+      "value": "main tracks tagged electrified=rail; crossover way/722502341 tagged electrified=contact_line (25000 V, 50 Hz)",
+      "unit": "note",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/611277269 vs https://www.openstreetmap.org/way/722502341"
+    },
+    {
+      "what": "OSM tag discrepancy on metro opening_date",
+      "value": "NE track way/611277269 tagged opening_date=2019-03-20; SW tracks way/687489421 and way/687489425 tagged opening_date=2017-08-15",
+      "unit": "note",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/611277269 vs https://www.openstreetmap.org/way/687489421 and https://www.openstreetmap.org/way/687489425"
+    },
+    {
+      "what": "distance from station polygon centroid to Checkpost junction signal centroid",
+      "value": 279.4,
+      "unit": "m",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/635428043 and https://www.openstreetmap.org/node/3167945963"
+    },
+    {
+      "what": "closest distance of metro viaduct tracks to Checkpost junction signal centroid",
+      "value": [
+        44.1,
+        48.1
+      ],
+      "unit": "m",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/687489425 (44.1 m N at [3453.5,1214.7]) and https://www.openstreetmap.org/way/611277269 (48.1 m N at [3453.0,1210.7])"
+    },
+    {
+      "what": "Checkpost junction centre (mean of 4 signal nodes)",
+      "value": {
+        "local": [
+          3452.9,
+          1258.8
+        ],
+        "latLon": [
+          17.426625,
+          78.415509
+        ]
+      },
+      "unit": "coords",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3178328694, https://www.openstreetmap.org/node/3146873008, https://www.openstreetmap.org/node/3167945963, https://www.openstreetmap.org/node/3178328693"
+    },
+    {
+      "what": "traffic signals at Checkpost junction",
+      "value": 4,
+      "unit": "count",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3178328694, https://www.openstreetmap.org/node/3146873008, https://www.openstreetmap.org/node/3167945963, https://www.openstreetmap.org/node/3178328693"
+    },
+    {
+      "what": "road flyovers or underpasses at Checkpost junction in OSM",
+      "value": 0,
+      "unit": "count",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1117044535, https://www.openstreetmap.org/way/1102862173, https://www.openstreetmap.org/way/1550517137, https://www.openstreetmap.org/way/1550517139, https://www.openstreetmap.org/way/250635602, https://www.openstreetmap.org/way/1558818692, https://www.openstreetmap.org/way/314369696, https://www.openstreetmap.org/way/184390781 (none carries bridge, tunnel or layer tags)"
+    },
+    {
+      "what": "Jubilee Hills Road No 36 (NW arm): lanes, speed, surface, carriageway separation",
+      "value": {
+        "lanesPerCarriageway": 3,
+        "totalLanes": 6,
+        "maxspeed_kmh": 60,
+        "surface": "asphalt",
+        "foot": "yes",
+        "carriagewaySeparation_m": [
+          11.1,
+          11.4
+        ]
+      },
+      "unit": "mixed",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1117044535 and https://www.openstreetmap.org/way/1102862173"
+    },
+    {
+      "what": "Road No 10 (NE arm): speed, carriageway separation, slip road",
+      "value": {
+        "lanes": null,
+        "maxspeed_kmh": 60,
+        "carriagewaySeparation_m": 16.8,
+        "freeLeftSlip": "way/309354115"
+      },
+      "unit": "mixed",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/250635602, https://www.openstreetmap.org/way/1558818692, https://www.openstreetmap.org/way/309354115"
+    },
+    {
+      "what": "Road No 2 (E arm): speed, Telugu name, carriageway separation, OSM oneway tags",
+      "value": {
+        "lanes": null,
+        "maxspeed_kmh": 60,
+        "name_te": "రోడ్డు నెంబర్ 2",
+        "carriagewaySeparation_m": 14.4,
+        "osmOnewayNote": "both carriageways (way/1550517139 and way/1550517137) are tagged oneway=yes eastbound"
+      },
+      "unit": "mixed",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1550517137 and https://www.openstreetmap.org/way/1550517139"
+    },
+    {
+      "what": "Road No 1 (SW arm): lanes, speed, surface, carriageway separation, OSM oneway tags",
+      "value": {
+        "lanesPerCarriageway": 2,
+        "totalLanes": 4,
+        "maxspeed_kmh": 60,
+        "surface": "asphalt",
+        "carriagewaySeparation_m": 16.7,
+        "leftTurnSlip": "way/1288250555",
+        "osmOnewayNote": "both carriageways (way/314369696 and way/184390781) are tagged oneway=yes NE-bound into the junction"
+      },
+      "unit": "mixed",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/314369696, https://www.openstreetmap.org/way/184390781, https://www.openstreetmap.org/way/1288250555"
+    },
+    {
+      "what": "mapped station entrances, stairs, escalators or lifts in OSM",
+      "value": 0,
+      "unit": "count",
+      "evidence": "measured",
+      "source": "Overpass query 17.4245,78.4085,17.4320,78.4185 around https://www.openstreetmap.org/way/635428043"
+    },
+    {
+      "what": "bus stops mapped near Checkpost junction",
+      "value": [
+        {
+          "osm": "node/3384147270",
+          "name": null,
+          "local": [
+            3437.6,
+            1302.7
+          ]
+        },
+        {
+          "osm": "node/3384148486",
+          "name": null,
+          "local": [
+            3480,
+            1211
+          ]
+        },
+        {
+          "osm": "node/11770993387",
+          "name": "Jubilee Hills - Checkpost",
+          "local": [
+            3566.7,
+            1285.7
+          ]
+        }
+      ],
+      "unit": "list",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3384147270, https://www.openstreetmap.org/node/3384148486, https://www.openstreetmap.org/node/11770993387"
+    },
+    {
+      "what": "buildings audited in OSM queried area (17.4245..17.4320, 78.4085..78.4185)",
+      "value": {
+        "total": 415,
+        "coreIncludedInParts": 47,
+        "withBuildingLevels": 0,
+        "withHeight": 0
+      },
+      "unit": "count",
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/#map=17/17.4274/78.4146"
+    }
+  ],
+  "signals": [
+    {
+      "osm": "node/3178328694",
+      "local": [
+        3445.9,
+        1252.8
+      ],
+      "latLon": [
+        17.42668,
+        78.415443
+      ],
+      "osmTags": {
+        "highway": "traffic_signals",
+        "name": "Jubilee Hills Checkpost"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3178328694"
+    },
+    {
+      "osm": "node/3146873008",
+      "local": [
+        3470.7,
+        1251.8
+      ],
+      "latLon": [
+        17.426688,
+        78.415678
+      ],
+      "osmTags": {
+        "highway": "traffic_signals",
+        "name": "Jubilee Hills Checkpost"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3146873008"
+    },
+    {
+      "osm": "node/3167945963",
+      "local": [
+        3457.3,
+        1266.6
+      ],
+      "latLon": [
+        17.426555,
+        78.415551
+      ],
+      "osmTags": {
+        "highway": "traffic_signals",
+        "junction": "yes",
+        "name": "Jubilee Check Post Jn;Jubilee Hills Checkpost"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3167945963"
+    },
+    {
+      "osm": "node/3178328693",
+      "local": [
+        3437.5,
+        1264.1
+      ],
+      "latLon": [
+        17.426578,
+        78.415364
+      ],
+      "osmTags": {
+        "highway": "traffic_signals",
+        "name": "Jubilee Hills Checkpost",
+        "source": "Maxar"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3178328693"
+    }
+  ],
+  "roads": [
+    {
+      "group": "Road No 36 (NW arm)",
+      "role": "SE-bound carriageway (NW of station)",
+      "osm": "way/28655149",
+      "fromLocal": [
+        1738.4,
+        -89.6
+      ],
+      "toLocal": [
+        3190.5,
+        997.3
+      ],
+      "osmTags": {
+        "foot": "yes",
+        "highway": "primary",
+        "lanes": "3",
+        "maxspeed": "60",
+        "name": "Jubilee Hills Road No 36",
+        "oneway": "yes",
+        "source": "Maxar",
+        "surface": "asphalt"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/28655149"
+    },
+    {
+      "group": "Road No 36 (NW arm)",
+      "role": "SE-bound carriageway (station to junction)",
+      "osm": "way/1117044535",
+      "fromLocal": [
+        3190.5,
+        997.3
+      ],
+      "toLocal": [
+        3445.9,
+        1252.8
+      ],
+      "osmTags": {
+        "foot": "yes",
+        "highway": "primary",
+        "lanes": "3",
+        "maxspeed": "60",
+        "name": "Jubilee Hills Road No 36",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1117044535"
+    },
+    {
+      "group": "Road No 36 (NW arm)",
+      "role": "NW-bound carriageway (junction past station)",
+      "osm": "way/1102862173",
+      "fromLocal": [
+        3437.5,
+        1264.1
+      ],
+      "toLocal": [
+        2856.2,
+        918.8
+      ],
+      "osmTags": {
+        "foot": "yes",
+        "highway": "primary",
+        "lanes": "3",
+        "maxspeed": "60",
+        "name": "Jubilee Hills Road No 36",
+        "oneway": "yes",
+        "source": "Maxar",
+        "surface": "asphalt"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1102862173"
+    },
+    {
+      "group": "Road No 36 (NW arm)",
+      "role": "NW-bound carriageway (further NW)",
+      "osm": "way/309354679",
+      "fromLocal": [
+        2856.2,
+        918.8
+      ],
+      "toLocal": [
+        1729.4,
+        -84
+      ],
+      "osmTags": {
+        "foot": "yes",
+        "highway": "primary",
+        "lanes": "3",
+        "maxspeed": "60",
+        "name": "Jubilee Hills Road No 36",
+        "oneway": "yes",
+        "source": "Maxar",
+        "surface": "asphalt"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/309354679"
+    },
+    {
+      "group": "Road No 36 (NW arm)",
+      "role": "median opening / link NW of station",
+      "osm": "way/1376431898",
+      "fromLocal": [
+        3201.7,
+        1008.4
+      ],
+      "toLocal": [
+        3185.7,
+        1008.2
+      ],
+      "osmTags": {
+        "highway": "primary_link"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1376431898"
+    },
+    {
+      "group": "Road No 36 (NW arm)",
+      "role": "median opening / link further NW",
+      "osm": "way/686849060",
+      "fromLocal": [
+        3111.9,
+        932.3
+      ],
+      "toLocal": [
+        3120,
+        924.9
+      ],
+      "osmTags": {
+        "highway": "primary_link"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/686849060"
+    },
+    {
+      "group": "Road No 10 (NE arm)",
+      "role": "NE-bound carriageway (out of junction)",
+      "osm": "way/250635602",
+      "fromLocal": [
+        3445.9,
+        1252.8
+      ],
+      "toLocal": [
+        3842.2,
+        830.2
+      ],
+      "osmTags": {
+        "highway": "secondary",
+        "maxspeed": "60",
+        "name": "Road No 10",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/250635602"
+    },
+    {
+      "group": "Road No 10 (NE arm)",
+      "role": "SW-bound carriageway (into junction)",
+      "osm": "way/1558818692",
+      "fromLocal": [
+        3548.8,
+        1173.8
+      ],
+      "toLocal": [
+        3470.7,
+        1251.8
+      ],
+      "osmTags": {
+        "highway": "secondary",
+        "name": "Road No 10",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1558818692"
+    },
+    {
+      "group": "Road No 10 (NE arm)",
+      "role": "SW-bound carriageway (further NE)",
+      "osm": "way/314222936",
+      "fromLocal": [
+        3888.5,
+        809.8
+      ],
+      "toLocal": [
+        3548.8,
+        1173.8
+      ],
+      "osmTags": {
+        "highway": "secondary",
+        "maxspeed": "60",
+        "name": "Road No 10",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/314222936"
+    },
+    {
+      "group": "Road No 10 (NE arm)",
+      "role": "free-left slip road onto Road No 2",
+      "osm": "way/309354115",
+      "fromLocal": [
+        3548.8,
+        1173.8
+      ],
+      "toLocal": [
+        3567.2,
+        1256.7
+      ],
+      "osmTags": {
+        "highway": "primary_link",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/309354115"
+    },
+    {
+      "group": "Road No 2 (E arm)",
+      "role": "S carriageway (tagged oneway=yes eastbound)",
+      "osm": "way/1550517137",
+      "fromLocal": [
+        3457.3,
+        1266.6
+      ],
+      "toLocal": [
+        3786,
+        1347.3
+      ],
+      "osmTags": {
+        "highway": "primary",
+        "maxspeed": "60",
+        "name": "Road No 2",
+        "name:te": "రోడ్డు నెంబర్ 2",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1550517137"
+    },
+    {
+      "group": "Road No 2 (E arm)",
+      "role": "N carriageway short link out of signal box",
+      "osm": "way/312022075",
+      "fromLocal": [
+        3470.7,
+        1251.8
+      ],
+      "toLocal": [
+        3478,
+        1251.3
+      ],
+      "osmTags": {
+        "highway": "primary",
+        "maxspeed": "60",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/312022075"
+    },
+    {
+      "group": "Road No 2 (E arm)",
+      "role": "N carriageway (tagged oneway=yes eastbound)",
+      "osm": "way/1550517139",
+      "fromLocal": [
+        3478,
+        1251.3
+      ],
+      "toLocal": [
+        3567.2,
+        1256.7
+      ],
+      "osmTags": {
+        "highway": "primary",
+        "maxspeed": "60",
+        "name": "Road No. 2",
+        "name:te": "రోడ్డు నెంబర్ 2",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1550517139"
+    },
+    {
+      "group": "Road No 2 (E arm)",
+      "role": "N carriageway continuation eastbound",
+      "osm": "way/1550517141",
+      "fromLocal": [
+        3567.2,
+        1256.7
+      ],
+      "toLocal": [
+        3604.9,
+        1270
+      ],
+      "osmTags": {
+        "highway": "primary",
+        "maxspeed": "60",
+        "name": "Road No. 2",
+        "name:te": "రోడ్డు నెంబర్ 2",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1550517141"
+    },
+    {
+      "group": "Road No 1 (SW arm)",
+      "role": "NW carriageway (tagged oneway=yes NE-bound into junction)",
+      "osm": "way/314369696",
+      "fromLocal": [
+        3011.2,
+        1654
+      ],
+      "toLocal": [
+        3437.5,
+        1264.1
+      ],
+      "osmTags": {
+        "highway": "secondary",
+        "lanes": "2",
+        "maxspeed": "60",
+        "name": "Road No 1",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/314369696"
+    },
+    {
+      "group": "Road No 1 (SW arm)",
+      "role": "SE carriageway (tagged oneway=yes NE-bound into junction)",
+      "osm": "way/184390781",
+      "fromLocal": [
+        3012.8,
+        1669.8
+      ],
+      "toLocal": [
+        3457.3,
+        1266.6
+      ],
+      "osmTags": {
+        "foot": "yes",
+        "highway": "secondary",
+        "lanes": "2",
+        "maxspeed": "60",
+        "oneway": "yes",
+        "surface": "asphalt"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/184390781"
+    },
+    {
+      "group": "Road No 1 (SW arm)",
+      "role": "left-turn slip road onto Road No 36 NW-bound",
+      "osm": "way/1288250555",
+      "fromLocal": [
+        3407.5,
+        1299.5
+      ],
+      "toLocal": [
+        3430.5,
+        1259.5
+      ],
+      "osmTags": {
+        "highway": "primary_link",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1288250555"
+    },
+    {
+      "group": "Checkpost signal box",
+      "role": "N edge (E-bound primary)",
+      "osm": "way/312021834",
+      "fromLocal": [
+        3445.9,
+        1252.8
+      ],
+      "toLocal": [
+        3470.7,
+        1251.8
+      ],
+      "osmTags": {
+        "highway": "primary",
+        "maxspeed": "60",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/312021834"
+    },
+    {
+      "group": "Checkpost signal box",
+      "role": "E edge (NE-bound secondary)",
+      "osm": "way/312021835",
+      "fromLocal": [
+        3457.3,
+        1266.6
+      ],
+      "toLocal": [
+        3470.7,
+        1251.8
+      ],
+      "osmTags": {
+        "highway": "secondary",
+        "maxspeed": "60",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/312021835"
+    },
+    {
+      "group": "Checkpost signal box",
+      "role": "S edge (W-bound primary)",
+      "osm": "way/312021836",
+      "fromLocal": [
+        3457.3,
+        1266.6
+      ],
+      "toLocal": [
+        3437.5,
+        1264.1
+      ],
+      "osmTags": {
+        "highway": "primary",
+        "maxspeed": "60",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/312021836"
+    },
+    {
+      "group": "Checkpost signal box",
+      "role": "W edge (NE-bound secondary)",
+      "osm": "way/312021837",
+      "fromLocal": [
+        3437.5,
+        1264.1
+      ],
+      "toLocal": [
+        3445.9,
+        1252.8
+      ],
+      "osmTags": {
+        "highway": "secondary",
+        "maxspeed": "60",
+        "oneway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/312021837"
+    },
+    {
+      "group": "KBR Park perimeter",
+      "role": "walking footway around KBR Park",
+      "osm": "way/354531186",
+      "fromLocal": [
+        4595.6,
+        1695.6
+      ],
+      "toLocal": [
+        4451.8,
+        2579.9
+      ],
+      "osmTags": {
+        "access": "yes",
+        "bicycle": "no",
+        "highway": "footway",
+        "motor_vehicle": "no"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/354531186"
+    }
+  ],
+  "rail": [
+    {
+      "osm": "way/611277269",
+      "nearLocal": [
+        [
+          3107.9,
+          919.3
+        ],
+        [
+          3140.5,
+          954.4
+        ],
+        [
+          3191.4,
+          1007.4
+        ],
+        [
+          3261.3,
+          1080.7
+        ],
+        [
+          3329.3,
+          1152.1
+        ],
+        [
+          3349,
+          1172.4
+        ],
+        [
+          3362,
+          1183.8
+        ],
+        [
+          3373.8,
+          1192.3
+        ],
+        [
+          3387.6,
+          1199.4
+        ],
+        [
+          3402.5,
+          1205.2
+        ],
+        [
+          3420.4,
+          1209.2
+        ],
+        [
+          3437,
+          1211
+        ],
+        [
+          3453,
+          1210.7
+        ],
+        [
+          3468.9,
+          1207.3
+        ],
+        [
+          3486.1,
+          1202.2
+        ],
+        [
+          3502,
+          1194.9
+        ],
+        [
+          3517,
+          1184.9
+        ],
+        [
+          3532.5,
+          1171.5
+        ],
+        [
+          3556.4,
+          1145.1
+        ]
+      ],
+      "osmTags": {
+        "bridge": "yes",
+        "check_date": "2016-08-02",
+        "electrified": "rail",
+        "layer": "2",
+        "name": "Hyderabad Metro Line 3 (blue)",
+        "network": "Hyderabad Metro",
+        "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+        "opening_date": "2019-03-20",
+        "operator": "Hyderabad Metro Rail Limited",
+        "railway": "subway",
+        "subway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/611277269"
+    },
+    {
+      "osm": "way/687489421",
+      "nearLocal": [
+        [
+          3258.9,
+          1083.5
+        ],
+        [
+          3188.3,
+          1010.1
+        ],
+        [
+          3154.6,
+          974.9
+        ],
+        [
+          3137.5,
+          957.1
+        ],
+        [
+          3105.1,
+          922.1
+        ]
+      ],
+      "osmTags": {
+        "bridge": "yes",
+        "check_date": "2016-08-02",
+        "electrified": "rail",
+        "layer": "2",
+        "name": "Hyderabad Metro Line 3 (blue)",
+        "network": "Hyderabad Metro",
+        "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+        "opening_date": "2017-08-15",
+        "operator": "Hyderabad Metro Rail Limited",
+        "railway": "subway",
+        "subway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/687489421"
+    },
+    {
+      "osm": "way/687489425",
+      "nearLocal": [
+        [
+          3559.4,
+          1147.7
+        ],
+        [
+          3535.3,
+          1174.3
+        ],
+        [
+          3519.5,
+          1188.1
+        ],
+        [
+          3503.9,
+          1198.4
+        ],
+        [
+          3487.5,
+          1205.9
+        ],
+        [
+          3469.9,
+          1211.1
+        ],
+        [
+          3453.5,
+          1214.7
+        ],
+        [
+          3436.8,
+          1215
+        ],
+        [
+          3419.7,
+          1213.1
+        ],
+        [
+          3401.4,
+          1209
+        ],
+        [
+          3386,
+          1203.1
+        ],
+        [
+          3371.7,
+          1195.7
+        ],
+        [
+          3359.5,
+          1186.9
+        ],
+        [
+          3346.2,
+          1175.3
+        ],
+        [
+          3327,
+          1155.2
+        ],
+        [
+          3258.9,
+          1083.5
+        ]
+      ],
+      "osmTags": {
+        "bridge": "yes",
+        "check_date": "2016-08-02",
+        "electrified": "rail",
+        "layer": "2",
+        "name": "Hyderabad Metro Line 3 (blue)",
+        "network": "Hyderabad Metro",
+        "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+        "opening_date": "2017-08-15",
+        "operator": "Hyderabad Metro Rail Limited",
+        "railway": "subway",
+        "subway": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/687489425"
+    },
+    {
+      "osm": "way/722502341",
+      "nearLocal": [
+        [
+          3191.4,
+          1007.4
+        ],
+        [
+          3154.6,
+          974.9
+        ]
+      ],
+      "osmTags": {
+        "bridge": "yes",
+        "electrified": "contact_line",
+        "frequency": "50",
+        "gauge": "1435",
+        "layer": "2",
+        "network": "Hyderabad Metro",
+        "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+        "operator": "Hyderabad Metro Rail Limited",
+        "railway": "subway",
+        "subway": "yes",
+        "voltage": "25000"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/722502341"
+    }
+  ],
+  "openSpaces": [
+    {
+      "osm": "way/1523267640",
+      "name": "construction",
+      "area_m2": 21617,
+      "centre": [
+        3473.7,
+        1326.5
+      ],
+      "osmTags": {
+        "landuse": "construction"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/1523267640"
+    },
+    {
+      "osm": "way/250707222",
+      "name": "park",
+      "area_m2": 132,
+      "centre": [
+        3505.5,
+        1241.4
+      ],
+      "osmTags": {
+        "leisure": "park"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/250707222"
+    },
+    {
+      "osm": "way/28268610",
+      "name": "Kasu Brahmananda Reddy National Park",
+      "area_m2": 1537450,
+      "centre": [
+        3980.2,
+        2123.4
+      ],
+      "osmTags": {
+        "alt_name": "KBR Park",
+        "boundary": "national_park",
+        "leisure": "nature_reserve",
+        "name": "Kasu Brahmananda Reddy National Park",
+        "name:etymology:wikidata": "Q3764086",
+        "name:fa": "پارک ملی کاسو برهماندا ردی",
+        "name:ml": "കാസു ബ്രഹ്മാനന്ദ റെഡ്ഡി നാഷണൽ പാർക്ക്",
+        "name:te": "కాసు బ్రహ్మానంద రెడ్డి నేషనల్ పార్క్",
+        "protect_class": "2",
+        "tourism": "attraction",
+        "wikidata": "Q969593",
+        "wikimedia_commons": "Category:Kasu Brahmananda Reddy National Park",
+        "wikipedia": "en:Kasu Brahmananda Reddy National Park"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/way/28268610"
+    }
+  ],
+  "pois": [
+    {
+      "osm": "node/817353817",
+      "name": "Reebok",
+      "local": [
+        3347.4,
+        1144.8
+      ],
+      "latLon": [
+        17.427656,
+        78.414516
+      ],
+      "osmTags": {
+        "brand": "Reebok",
+        "brand:wikidata": "Q466183",
+        "name": "Reebok",
+        "shop": "clothes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/817353817"
+    },
+    {
+      "osm": "node/2422173139",
+      "name": "Jubilee Hills Checkpost",
+      "local": [
+        3258.9,
+        1083.5
+      ],
+      "latLon": [
+        17.42821,
+        78.413683
+      ],
+      "osmTags": {
+        "name": "Jubilee Hills Checkpost",
+        "network": "Hyderabad Metro",
+        "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+        "operator": "Hyderabad Metro Rail Limited",
+        "platforms": "2",
+        "public_transport": "stop_position",
+        "public_transport:version": "2",
+        "railway": "stop",
+        "subway": "yes",
+        "wheelchair": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/2422173139"
+    },
+    {
+      "osm": "node/2626674688",
+      "name": "Inspire Infosol Pvt. Ltd.",
+      "local": [
+        3446.1,
+        1217.8
+      ],
+      "latLon": [
+        17.426996,
+        78.415446
+      ],
+      "osmTags": {
+        "addr:street": "Jubleehills",
+        "name": "Inspire Infosol Pvt. Ltd."
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/2626674688"
+    },
+    {
+      "osm": "node/3159028265",
+      "name": "Reliance Trends",
+      "local": [
+        3402.4,
+        1267
+      ],
+      "latLon": [
+        17.426552,
+        78.415034
+      ],
+      "osmTags": {
+        "name": "Reliance Trends",
+        "shop": "clothes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3159028265"
+    },
+    {
+      "osm": "node/3384147270",
+      "name": null,
+      "local": [
+        3437.6,
+        1302.7
+      ],
+      "latLon": [
+        17.426229,
+        78.415366
+      ],
+      "osmTags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3384147270"
+    },
+    {
+      "osm": "node/3384147271",
+      "name": "cafe nandini",
+      "local": [
+        3451.4,
+        1235.6
+      ],
+      "latLon": [
+        17.426835,
+        78.415495
+      ],
+      "osmTags": {
+        "amenity": "restaurant",
+        "name": "cafe nandini"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3384147271"
+    },
+    {
+      "osm": "node/3384148486",
+      "name": null,
+      "local": [
+        3480,
+        1211
+      ],
+      "latLon": [
+        17.427057,
+        78.415765
+      ],
+      "osmTags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "public_transport": "platform"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/3384148486"
+    },
+    {
+      "osm": "node/6241052084",
+      "name": "HDFC Bank",
+      "local": [
+        3199.5,
+        1053.1
+      ],
+      "latLon": [
+        17.428485,
+        78.413124
+      ],
+      "osmTags": {
+        "amenity": "bank",
+        "branch": "Jubilee Hills, Check Post",
+        "brand": "HDFC Bank",
+        "brand:wikidata": "Q631047",
+        "name": "HDFC Bank",
+        "short_name": "HDFC"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/6241052084"
+    },
+    {
+      "osm": "node/6241052755",
+      "name": "HDFC Bank",
+      "local": [
+        3215,
+        1077.2
+      ],
+      "latLon": [
+        17.428266,
+        78.413269
+      ],
+      "osmTags": {
+        "amenity": "atm",
+        "brand": "HDFC Bank",
+        "brand:wikidata": "Q631047",
+        "name": "HDFC Bank",
+        "opening_hours": "24/7",
+        "operator": "HDFC Bank",
+        "operator:wikidata": "Q631047"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/6241052755"
+    },
+    {
+      "osm": "node/6263414585",
+      "name": "Andhra Bank",
+      "local": [
+        3488.7,
+        1183.3
+      ],
+      "latLon": [
+        17.427308,
+        78.415846
+      ],
+      "osmTags": {
+        "amenity": "bank",
+        "name": "Andhra Bank"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/6263414585"
+    },
+    {
+      "osm": "node/6777782857",
+      "name": "Jubilee Hills Checkpost",
+      "local": [
+        3261.3,
+        1080.7
+      ],
+      "latLon": [
+        17.428235,
+        78.413705
+      ],
+      "osmTags": {
+        "name": "Jubilee Hills Checkpost",
+        "network": "Hyderabad Metro",
+        "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+        "operator": "Hyderabad Metro Rail Limited",
+        "platforms": "2",
+        "public_transport": "stop_position",
+        "public_transport:version": "2",
+        "railway": "stop",
+        "subway": "yes",
+        "wheelchair": "yes"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/6777782857"
+    },
+    {
+      "osm": "node/6777782858",
+      "name": "Jubilee Hills Checkpost",
+      "local": [
+        3262.2,
+        1084.9
+      ],
+      "latLon": [
+        17.428197,
+        78.413714
+      ],
+      "osmTags": {
+        "layer": "1",
+        "lit": "yes",
+        "name": "Jubilee Hills Checkpost",
+        "name:fa": "ایست بازرسی جوبیلی هیلز",
+        "name:ml": "ജൂബിലി ഹിൽസ് ചെക്ക്പോസ്റ്റ്",
+        "name:te": "జూబ్లీ హిల్స్ చెక్‌పోస్ట్",
+        "network": "Hyderabad Metro",
+        "note": "Contributors are requested to not edit the \"network\" and the \"operator\" tags. (2023/11/08)",
+        "operator": "Hyderabad Metro Rail Limited",
+        "platforms": "2",
+        "public_transport": "station",
+        "public_transport:version": "2",
+        "railway": "station",
+        "shelter": "yes",
+        "station": "subway",
+        "subway": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q64038090"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/6777782858"
+    },
+    {
+      "osm": "node/7113998088",
+      "name": "ICICI Bank",
+      "local": [
+        3357.6,
+        1223.6
+      ],
+      "latLon": [
+        17.426943,
+        78.414613
+      ],
+      "osmTags": {
+        "amenity": "bank",
+        "brand": "ICICI Bank",
+        "brand:wikidata": "Q1653258",
+        "name": "ICICI Bank",
+        "short_name": "ICICI"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/7113998088"
+    },
+    {
+      "osm": "node/7113998089",
+      "name": "Sachdev sports",
+      "local": [
+        3172.9,
+        1034.5
+      ],
+      "latLon": [
+        17.428652,
+        78.412873
+      ],
+      "osmTags": {
+        "name": "Sachdev sports",
+        "shop": "sports"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/7113998089"
+    },
+    {
+      "osm": "node/7113998286",
+      "name": "cult.fit",
+      "local": [
+        3395.4,
+        1253.7
+      ],
+      "latLon": [
+        17.426672,
+        78.414968
+      ],
+      "osmTags": {
+        "brand": "cult.fit",
+        "brand:wikidata": "Q121289250",
+        "leisure": "fitness_centre",
+        "name": "cult.fit"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/7113998286"
+    },
+    {
+      "osm": "node/8760246825",
+      "name": "MAA E.N.T. Hospitals",
+      "local": [
+        3327.3,
+        1187.9
+      ],
+      "latLon": [
+        17.427266,
+        78.414327
+      ],
+      "osmTags": {
+        "addr:district": "Hyderabad",
+        "addr:full": "Rd Number 45, Jubilee Hills, Hyderabad",
+        "addr:postcode": "500033",
+        "addr:state": "Telangana",
+        "amenity": "hospital",
+        "healthcare": "hospital",
+        "name": "MAA E.N.T. Hospitals",
+        "source": "Local Knowledge"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/8760246825"
+    },
+    {
+      "osm": "node/10989320886",
+      "name": "Urban Primary Health Centre, Jubilee Hills",
+      "local": [
+        3174.2,
+        948.9
+      ],
+      "latLon": [
+        17.429426,
+        78.412885
+      ],
+      "osmTags": {
+        "addr:district": "Hyderabad",
+        "addr:place": "Shaikpet",
+        "addr:state": "Telangana",
+        "addr:street": "Rd No.5 Jawahar Colony",
+        "addr:subdistrict": "Shaikpet",
+        "amenity": "clinic",
+        "healthcare": "clinic",
+        "name": "Urban Primary Health Centre, Jubilee Hills",
+        "operational_status": "operational",
+        "operator:type": "government",
+        "source": "OpenDataTelangana"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/10989320886"
+    },
+    {
+      "osm": "node/11770988847",
+      "name": "Kotak Mahindra Bank",
+      "local": [
+        3193,
+        965.4
+      ],
+      "latLon": [
+        17.429276,
+        78.413062
+      ],
+      "osmTags": {
+        "amenity": "bank",
+        "brand": "Kotak Mahindra Bank",
+        "brand:wikidata": "Q2040404",
+        "check_date": "2024-03-29",
+        "name": "Kotak Mahindra Bank"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/11770988847"
+    },
+    {
+      "osm": "node/11770988848",
+      "name": "Ten 10TV",
+      "local": [
+        3306.9,
+        1172
+      ],
+      "latLon": [
+        17.42741,
+        78.414135
+      ],
+      "osmTags": {
+        "amenity": "studio",
+        "check_date": "2024-03-29",
+        "name": "Ten 10TV",
+        "studio": "television"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/11770988848"
+    },
+    {
+      "osm": "node/13531380468",
+      "name": "State Bank of India",
+      "local": [
+        3444.5,
+        1156.4
+      ],
+      "latLon": [
+        17.427551,
+        78.41543
+      ],
+      "osmTags": {
+        "amenity": "bank",
+        "brand": "State Bank of India",
+        "brand:wikidata": "Q1340361",
+        "check_date": "2026-02-07",
+        "name": "State Bank of India",
+        "short_name": "SBI"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/13531380468"
+    },
+    {
+      "osm": "node/13531380469",
+      "name": "Bank of Baroda",
+      "local": [
+        3256.5,
+        968.9
+      ],
+      "latLon": [
+        17.429245,
+        78.41366
+      ],
+      "osmTags": {
+        "amenity": "bank",
+        "brand": "Bank of Baroda",
+        "brand:wikidata": "Q2003797",
+        "check_date": "2026-02-07",
+        "name": "Bank of Baroda"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/13531380469"
+    },
+    {
+      "osm": "node/1883398390",
+      "name": null,
+      "local": [
+        3624,
+        1267.1
+      ],
+      "latLon": [
+        17.426551,
+        78.417121
+      ],
+      "osmTags": {
+        "amenity": "atm",
+        "operator": "State Bank"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/1883398390"
+    },
+    {
+      "osm": "node/6263387687",
+      "name": "State Bank of India",
+      "local": [
+        3642.2,
+        1263.6
+      ],
+      "latLon": [
+        17.426582,
+        78.417292
+      ],
+      "osmTags": {
+        "amenity": "bank",
+        "brand": "State Bank of India",
+        "brand:wikidata": "Q1340361",
+        "name": "State Bank of India",
+        "short_name": "SBI"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/6263387687"
+    },
+    {
+      "osm": "node/11770993387",
+      "name": "Jubilee Hills - Checkpost",
+      "local": [
+        3566.7,
+        1285.7
+      ],
+      "latLon": [
+        17.426382,
+        78.416581
+      ],
+      "osmTags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "Jubilee Hills - Checkpost",
+        "public_transport": "platform"
+      },
+      "evidence": "measured",
+      "source": "https://www.openstreetmap.org/node/11770993387"
+    }
+  ],
+  "viewpoints": [],
+  "unknown": [
+    "height of the metro station (way/635428043 has no height or building:levels tag in OSM)",
+    "station internal deck structure (number of levels, concourse presence or absence, platform height above road, roof profile and crown height)",
+    "station entrances, gate letters, stairs, escalators, lifts and footbridges (zero mapped in OSM)",
+    "metro viaduct pier positions, pier count, pier dimensions, span lengths, girder depth and clear height above the road (none mapped in OSM)",
+    "heights and floor counts (building:levels) of all 415 mapped buildings in the queried area (0 of 415 have building:levels; 0 of 415 have height)",
+    "facade designs, window bays, glazing, materials, daylight colours and signage/branding for the station and every surrounding building",
+    "whether the metro station carries a station-naming sponsor board or multi-script end-wall signs",
+    "lane counts on Road No 2 (E arm) and Road No 10 (NE arm) (not tagged in OSM)",
+    "exact carriageway widths, median widths, kerb colours, footpath/sidewalk widths, pedestrian crossings and lane markings",
+    "whether the OSM tagging of both carriageways of Road No 2 as oneway=yes eastbound and both carriageways of Road No 1 as oneway=yes NE-bound reflects an active one-way traffic scheme or OSM mapping errors",
+    "what structure or road project is under construction on the SE corner parcel way/1523267640 (tagged only landuse=construction)",
+    "compound walls, gates, KBR Park entrance gate geometry, trees, street lighting, street vendors and ambient sounds",
+    "resolution of OSM tag inconsistencies on the Blue Line tracks (electrified=rail vs contact_line; opening_date=2019-03-20 vs 2017-08-15)",
+    "current occupancy of unnamed buildings and verification of older OSM POI nodes (e.g., Andhra Bank, Cafe Nandini, Reliance Trends, Reebok)"
+  ]
+}

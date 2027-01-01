@@ -25,16 +25,20 @@ test('two areas say the same height along the border they share, and behind it t
     const z = low.box[1], x0 = Math.max(low.box[0], high.box[0]), x1 = Math.min(low.box[2], high.box[2]); let most = 0, where = 0
     for (let x = x0 + 4; x < x1 - 4; x += 4) for (const d of [0, low === p ? 4 : -4]) { const e = Math.abs(at(low, x, z + d) - at(high, x, z + d)); if (e > most) { most = e; where = x } } shared++
     if (most > 0.02) bad.push(`${areas[k].id} and ${areas[n].id}: ${most.toFixed(2)} m apart at ${where.toFixed(0)}, ${z.toFixed(0)}`) }
+  for (const [k, p] of heights.entries()) for (const [n, q] of heights.entries()) if (n > k) for (const [west, east] of [[p, q], [q, p]]) {
+    if (Math.abs(west.box[2] - east.box[0]) > 0.01) continue
+    const x = west.box[2], z0 = Math.max(west.box[1], east.box[1]), z1 = Math.min(west.box[3], east.box[3]); if (z1 <= z0) continue
+    let most = 0, where = 0; for (let z = z0 + 4; z < z1 - 4; z += 4) for (const d of [0, west === p ? -4 : 4]) { const e = Math.abs(at(west, x + d, z) - at(east, x + d, z)); if (e > most) { most = e; where = z } } shared++
+    if (most > 0.02) bad.push(`${areas[k].id} and ${areas[n].id}: ${most.toFixed(2)} m apart at ${x.toFixed(0)}, ${where.toFixed(0)}`) }
   assert.ok(shared >= 2, `${shared} borders found`)   // the HITEC–Kondapur–Miyapur chain shares its borders; an area baked ahead of its neighbours (Shamshabad, the ORR corridors) stands alone for now
-  assert.ok(bad.every(q => parseFloat(q.split(':')[1]) <= 0.25), bad.join('; '))   // Kukatpally and Jeedimetla were fitted to GLO-30 alone, a shade apart at one corner; the corridors' laser pass (docs/ORR.md) fits them to the chain
-})
+  assert.ok(bad.every(q => parseFloat(q.split(':')[1]) <= 0.25), bad.join('; '))   // areas fitted to GLO-30 alone may stand a shade apart at a corner; the corridors' laser pass (docs/ORR.md) fits them to the chain})
 test('the country reaches as far as the camera sees, past every border', () => { for (const { box: b } of AREAS) assert.ok(b[0] - RING.x0 >= REACH && b[1] - RING.z0 >= REACH && RING.x1 - b[2] >= REACH && RING.z1 - b[3] >= REACH); for (const v of Object.values(RING)) assert.ok(Number.isInteger(v / TILE)) })
 test('the ground of the country fits the frame, leaves the tiles out and meets their rim', () => {
-  const far = new Int16Array(raw('src/ground/far/ring.bin')), one = heights[0], own = (x: number, z: number) => { const m = one.meta, i = Math.round((x - m.x0) / m.step), j = Math.round((z - m.z0) / m.step); return i < 0 || j < 0 || i >= m.nx || j >= m.nz ? NaN : one.h[j * m.nx + i] / 100 }
+  const far = new Int16Array(raw('src/ground/far/ring.bin')), of = (one: (typeof heights)[number], x: number, z: number) => { const m = one.meta, i = Math.round((x - m.x0) / m.step), j = Math.round((z - m.z0) / m.step); return i < 0 || j < 0 || i >= m.nx || j >= m.nz ? NaN : one.h[j * m.nx + i] / 100 }, own = (x: number, z: number) => of(heights[0], x, z), last = (x: number, z: number) => heights.reduce((y, a) => { const v = of(a, x, z); return v === v ? v : y }, NaN)
   const c = country((x, z) => { const y = own(x, z); return y === y ? y : TILES.some(t => x >= t.i * TILE && x <= (t.i + 1) * TILE && z >= t.j * TILE && z <= (t.j + 1) * TILE) ? 0 : NaN }, far); let worst = 0
   for (let k = 0; k < c.index.length; k += 3) { const [a, b, d] = [0, 1, 2].map(q => c.index[k + q] * 3), x = (c.pos[a] + c.pos[b] + c.pos[d]) / 3, z = (c.pos[a + 2] + c.pos[b + 2] + c.pos[d + 2]) / 3; if (hasTile(Math.floor(x / TILE), Math.floor(z / TILE))) assert.fail(`country inside the map at ${x}, ${z}`); assert.ok(away(x, z) < REACH + 600) }
-  // Along HITEC City's outer border the country's own lattice says what the area says.
-  const W = (RING.x1 - RING.x0) / RS + 1; for (let z = -2560; z <= 2560; z += RS) for (const x of [2304]) worst = Math.max(worst, Math.abs(own(x, z) - far[(z - RING.z0) / RS * W + (x - RING.x0) / RS] / 100)); assert.ok(worst < 0.02, `${worst} m`)
+  // Along HITEC City's outer border the country's own lattice says what the latest area there says.
+  const W = (RING.x1 - RING.x0) / RS + 1; for (let z = -2560; z <= 2560; z += RS) for (const x of [2304]) worst = Math.max(worst, Math.abs(last(x, z) - far[(z - RING.z0) / RS * W + (x - RING.x0) / RS] / 100)); assert.ok(worst < 0.02, `${worst} m`)
 })
 test('between the areas the ground goes on without a step', () => {
   const { meta: m, h } = joinHeights(heights, around()), at = (x: number, z: number) => h[Math.round((z - m.z0) / m.step) * m.nx + Math.round((x - m.x0) / m.step)] / 100, off: number[] = []
