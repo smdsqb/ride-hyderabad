@@ -10,3 +10,4 @@ shots/
 __pycache__/
 *.pyc
 .wrangler/
+data/raw/
