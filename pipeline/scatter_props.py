@@ -1176,7 +1176,7 @@ T('lake rail', nl, 'benches', nbk, 'boulders', rocks, 'on the east bank', nsb)
 out = os.environ.get('HYD_PROPS_OUT') or f'{WORLD}/scatter'      # HYD_PROPS_OUT=<folder>: a dry run that leaves the game alone
 os.makedirs(out, exist_ok=True); size = 0; bad = 0
 WET = {KIND['boulder_a'], KIND['boulder_c']}      # rocks may stand with their feet in the lake
-flat = {KIND[k] for k in ('coil_a', 'coil_b', 'coil_c', 'coil_d', 'manhole', 'manhole_sq', 'drain_grate', 'wire', 'bunting', 'gantry_beam', 'gantry_panel', 'kite', 'pole_banner')}
+flat = {KIND[k] for k in ('coil_a', 'coil_b', 'coil_c', 'coil_d', 'manhole', 'manhole_sq', 'drain_grate', 'wire', 'bunting', 'gantry_beam', 'gantry_panel', 'kite', 'pole_banner', 'lane_arch')}      # an arch stands across the road on purpose
 from scatter_pack import props as pack
 TILES = [(i, j, sorted(OUT.get((i, j), []), key=lambda t: (t[0], t[1], t[3]))) for i, j in geo.tiles()]
 for i, j, l in TILES:

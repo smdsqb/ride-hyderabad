@@ -20,7 +20,7 @@ This is what the project is open source for. Today the map is HITEC City (4.5 by
 - **Say which area, and collect what belongs there:** the ten places nobody may leave out, your own photos, how the traffic behaves. This needs no code.
 - **Model a place** in code, one folder each: [how to make one](../src/landmarks/README.md). A place inside today's map can go in at once.
 - **Make the map able to grow.** The limits stand in `src/core/geo.ts` and `pipeline/geo.py`, and once more in `pipeline/buildings_fetch_overture.py`, `src/ui/build/mapdata.mjs` and `src/people/bake/places.mjs`. They should stand in one place, and the game should load only the part of the city that is near: today every building of the map is loaded at the start, which cannot work for a whole city. **This is the step that everything else waits for.**
-- **Write down the bake from nothing,** so that others can make a new area too (see "Tools" below).
+- **Bake from nothing:** on Linux, [one script](BAKE-LINUX.md) does it for HITEC City. The recipes for the next area, and how areas fit together: [AREAS.md](AREAS.md).
 
 ### 2. A faster game
 
@@ -84,5 +84,5 @@ The automatic check leaves out these two by name (`.github/workflows/check.yml`)
 
 ## Tools
 
-- **Baking from nothing is not written down.** The bake has only been run on one computer.
+- **Baking from nothing is written down for Linux only** ([BAKE-LINUX.md](BAKE-LINUX.md)). For macOS it is not.
 - Several tools assume macOS (`tools/*.sh` use zsh; screenshots start Chromium with Metal, see `tools/browser.mjs`).

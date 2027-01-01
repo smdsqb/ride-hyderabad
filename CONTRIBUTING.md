@@ -89,7 +89,7 @@ data/.venv/bin/python tools/fetch-dem.py
 npm run bake
 ```
 
-**This list is not complete.** The bake was only ever run on one computer, and some inputs in `data/raw` (satellite scenes, canopy heights, laser tracks) have their own scripts in `pipeline/`. Writing down the whole way from nothing to a finished bake is open work.
+**This list is not complete:** some inputs in `data/raw` (satellite scenes, canopy heights, laser tracks) have their own scripts in `pipeline/` and `tools/`. On Linux, `tools/bake-linux.sh` does the whole way from nothing to a finished bake, and [docs/BAKE-LINUX.md](docs/BAKE-LINUX.md) explains it. For macOS that is still open work.
 
 ## Behaviour
 
