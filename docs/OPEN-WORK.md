@@ -33,7 +33,7 @@ Measure before and after: `npm run perf`. The time budget of each system is in [
 
 ### 3. More side quests and fun things to do
 
-Today there are 28 jobs, 4 time trials, 12 hidden things and 27 awards. Each is a few lines of data, a good place for a first change:
+Today there are 29 jobs, 4 time trials, 12 hidden things and 27 awards. Each is a few lines of data, a good place for a first change:
 
 - **a new job:** `src/game/jobs.ts`, with its places in `src/game/places.ts` and what people say in `src/game/lines.ts`
 - **a new time trial:** `src/game/trials.ts`
